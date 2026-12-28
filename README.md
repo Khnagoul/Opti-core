@@ -21,3 +21,7 @@ npm run build
 ## Objectif du prototype
 
 Construire une boucle jouable complète : préparer son build, lancer un combat automatique, obtenir des récompenses selon le résultat, débloquer de nouvelles possibilités et repousser son record d’étage.
+
+## Bases de données
+
+Les bases de travail des gemmes, statistiques, équipements et talents sont documentées dans [`src/data`](src/data/README.md). L’extrait WoW complet et ses sources sont conservés séparément dans [`reference/wow`](reference/wow/SOURCES.md).
