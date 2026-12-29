@@ -5,6 +5,7 @@ export const CORE_STAT_IDS = [
   'intellect',
   'spirit',
   'all_stats',
+  'armor',
   'attack_power',
   'spell_power',
   'melee_damage',
@@ -31,7 +32,6 @@ export const LEGACY_STAT_IDS = [
   'crit',
   'haste',
   'power',
-  'armor',
   'block',
   'shield_block_rating',
 ] as const;
