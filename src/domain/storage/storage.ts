@@ -1,6 +1,7 @@
-export const STORAGE_CATEGORIES = ['weapon', 'armor', 'enchantment', 'gem'] as const;
+import type { StorageCategory } from '../shared/types';
 
-export type StorageCategory = (typeof STORAGE_CATEGORIES)[number];
+export { STORAGE_CATEGORIES } from '../shared/types';
+export type { StorageCategory } from '../shared/types';
 
 export interface StoredItem {
   readonly id: string;

@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { DEFAULT_STORAGE_CAPACITY, STORAGE_DEFINITIONS } from '../data/storages';
+import {
+  ALL_CONTENT,
+  CONTENT_REGISTRY,
+  DEFAULT_STORAGE_CAPACITY,
+  STORAGE_DEFINITIONS,
+} from '../../data';
+import { STORAGE_CATEGORIES } from '../shared/types';
 import {
   addToStorage,
   createStorage,
@@ -14,7 +20,7 @@ const armor: StoredItem = { id: 'plastron', name: 'Plastron', category: 'armor' 
 const gem: StoredItem = { id: 'ruby', name: 'Rubis', category: 'gem' };
 
 describe('contenants de stockage spécialisés', () => {
-  it('définit les quatre contenants avec leur catégorie et leur capacité', () => {
+  it('définit les quatre contenants avec les catégories communes, hors registre de contenu', () => {
     expect(STORAGE_DEFINITIONS.map((definition) => definition.name)).toEqual([
       'Râtelier d’armes',
       'Coffre d’armures',
@@ -22,16 +28,16 @@ describe('contenants de stockage spécialisés', () => {
       'Sac de gemmes',
     ]);
     expect(STORAGE_DEFINITIONS.map((definition) => definition.category)).toEqual([
-      'weapon',
-      'armor',
-      'enchantment',
-      'gem',
+      ...STORAGE_CATEGORIES,
     ]);
+    expect(ALL_CONTENT).toHaveLength(80);
+    expect(CONTENT_REGISTRY.size).toBe(80);
 
     for (const definition of STORAGE_DEFINITIONS) {
       const storage = createStorage(definition);
       expect(storage.capacity).toBe(DEFAULT_STORAGE_CAPACITY);
       expect(storage.entries).toEqual([]);
+      expect(CONTENT_REGISTRY.has(definition.id)).toBe(false);
     }
   });
 

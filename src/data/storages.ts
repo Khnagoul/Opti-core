@@ -1,4 +1,4 @@
-import type { StorageDefinition } from '../domain/storage';
+import type { StorageDefinition } from '../domain/storage/storage';
 
 export const DEFAULT_STORAGE_CAPACITY = 10;
 

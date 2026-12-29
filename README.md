@@ -26,10 +26,10 @@ Construire une boucle jouable complète : préparer son build, lancer un combat 
 
 Le socle commun est défini dans `src/domain/shared` : types d’équipements, gemmes et enchantements, bonus `flat` ou `percent`, calcul des stats et registre avec identifiants uniques. Le dossier `src/data` contient **20 armes, 20 armures, 20 gemmes et 20 enchantements**, soit 80 définitions uniques.
 
-La PR #16, empilée sur ce socle, portera les modifications d’équipement ; la PR #17 ne conserve que les emplacements d’armure et la PR #18 le stockage. La [structure et la répartition des PR](docs/architecture.md) détaillent ces responsabilités.
+La PR #16, empilée sur ce socle, porte les modifications d’équipement ; la PR #17 ajoute des labels optionnels alignés sur ses slots et la PR #18 aligne le stockage sur ses types partagés. La [structure et la répartition des PR](docs/architecture.md) détaillent ces responsabilités.
 
 ## Stockage spécialisé
 
-Le module pur `src/domain/storage.ts` gère quatre contenants définis dans `src/data/storages.ts` : le **Râtelier d’armes** pour les armes, le **Coffre d’armures** pour les armures, la **Bibliothèque de parchemins** pour les enchantements et le **Sac de gemmes** pour les gemmes.
+Le module pur `src/domain/storage/storage.ts` réutilise `StorageCategory` et `STORAGE_CATEGORIES` depuis `src/domain/shared/types`. Les quatre contenants sont définis dans `src/data/storages.ts` et exportés par `src/data/index.ts`, sans entrer dans `ALL_CONTENT` ni `CONTENT_REGISTRY` : le **Râtelier d’armes**, le **Coffre d’armures**, la **Bibliothèque de parchemins** et le **Sac de gemmes**.
 
 Chaque contenant accepte uniquement sa catégorie et possède une capacité initiale de **10 objets**, modifiable dans les définitions. Les fonctions d’ajout et de retrait gèrent les quantités, calculent la place restante et refusent tout dépassement. L’interface et la persistance entre les étages restent à implémenter dans le suivi de l’issue #3.
