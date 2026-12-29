@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { getArmorValue } from '../domain/armors/armors';
 import { CORE_STAT_IDS } from '../domain/shared/types';
 import { ALL_CONTENT, ARMORS, CONTENT_REGISTRY, ENCHANTMENTS, GEMS, WEAPONS } from './index';
 
@@ -44,5 +45,25 @@ describe('sets de base unifiés', () => {
     for (const slot of slots) {
       expect(ARMORS.filter((armor) => armor.slot === slot)).toHaveLength(2);
     }
+  });
+
+  it('conserve les dix anciens exemples dans le set centralisé', () => {
+    const expected = {
+      'Casque de cuir': 2,
+      'Amulette de cuivre': 1,
+      'Épaulières de toile': 2,
+      'Plastron de cuir': 4,
+      'Brassards de cuir': 1,
+      'Gants de toile': 1,
+      'Ceinture de toile': 1,
+      'Jambières de cuir': 3,
+      'Bottes de cuir': 1,
+      'Anneau de cuivre': 1,
+    };
+    const actual = Object.fromEntries(
+      ARMORS.map((armor) => [armor.name, getArmorValue(armor)]),
+    );
+
+    expect(actual).toMatchObject(expected);
   });
 });
