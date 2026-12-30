@@ -1,22 +1,30 @@
 # Kanban — Opti Core
 
-Le suivi des tâches repose sur les **issues GitHub** et les **labels `status/*`**, qui jouent le rôle des colonnes du Kanban.
+Le suivi des tâches repose sur les **issues GitHub** et leurs labels `status/*`. Ce fichier est un instantané : **les issues restent la source de vérité pour les statuts**, et `main` pour le code intégré.
 
-## Comment ça marche
+## Colonnes
 
 | Colonne | Label | Signification |
-|---------|-------|---------------|
+|---|---|---|
 | ⚪ Backlog | `status/backlog` | Idées et fonctionnalités à trier/prioriser |
 | 🔵 À faire | `status/todo` | Priorisé, prêt à être pris en travail |
 | 🟡 En cours | `status/in-progress` | Travail en cours |
 | 🟠 Review | `status/review` | Terminé côté dev, en test/validation |
-| 🟢 Terminé | `status/done` | Validé (en plus : fermer l'issue) |
-
-**Pour voir une colonne** : page [Issues](https://github.com/Khnagoul/Opti-core/issues) → filtrer par label, ex. `label:status/todo`.
-
-**Pour déplacer une tâche** : remplacer le label `status/*` de l'issue. **Pour la terminer** : mettre `status/done` et fermer l'issue.
+| 🟢 Terminé | `status/done` | Validé et fusionné ; fermer l’issue |
 
 Labels de type en complément : `feature`, `ui`, `tech`, `bug`, `equilibrage`.
+
+## Organisation des branches
+
+`main` est la branche stable. Les nouvelles branches partent directement de `main` et leurs PR ciblen `main`, sans empilement.
+
+| Branche | Périmètre | Issues |
+|---|---|---|
+| `vibe/combat-0d0f92` | Rounds déterministes et journal de combat | #6 |
+| `vibe/inventaire-0d0f92` | Interface et persistance de l’inventaire | #3 |
+| `vibe/equipement-0d0f92` | Interface d’équipement et effets en combat | #5, #7, #8 |
+
+Les branches de progression, talents et UI générale seront créées lorsque leur travail commencera. Une PR est ouverte uniquement lorsqu’elle contient des commits prêts à être relus et testés.
 
 ## 📋 Backlog (`status/backlog`)
 
@@ -38,16 +46,21 @@ Labels de type en complément : `feature`, `ui`, `tech`, `bug`, `equilibrage`.
 
 ## 🚧 En cours (`status/in-progress`)
 
-- _(vide)_
+- _Aucun label `status/in-progress` pour le moment._
 
 ## 👀 Review / Test (`status/review`)
 
-- _(vide)_
+- _Aucun label `status/review` pour le moment._
 
 ## ✅ Terminé (`status/done`)
 
-- _(vide)_
+- _Aucune issue fermée pour le moment._
 
----
+## Synchronisation avec le code intégré
 
-> Ce fichier est un instantané : **la source de vérité reste les issues GitHub** (labels + état ouvert/fermé). Pensez à le mettre à jour quand les colonnes changent.
+- **#3** : le domaine du stockage et `storageSize` sont dans `main` ; l’interface et la persistance restent à faire.
+- **#4** : les formules configurables sont dans `main` ; elles restent à équilibrer et à brancher au moteur de #6.
+- **#6** : les formules et la Hâte sont prêtes ; la boucle complète de rounds reste à construire.
+- **#7/#8** : les contenus et modifications de base sont dans `main` ; les interfaces et effets en combat restent à faire.
+- **#13** : Vitest et les tests existent déjà dans `main` ; le label et le périmètre initial sont à réévaluer.
+- **#20** : la structure a été simplifiée autour de `main` ; l’issue peut être fermée après validation de cette organisation.
