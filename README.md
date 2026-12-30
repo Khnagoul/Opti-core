@@ -18,6 +18,8 @@ npm test
 npm run build
 ```
 
+La CI GitHub Actions (`.github/workflows/ci.yml`) exécute `npm ci`, `npm test` et `npm run build` sur chaque PR ciblant `main`, puis sur chaque push dans `main`.
+
 ## Objectif du prototype
 
 Construire une boucle jouable complète : préparer son build, lancer un combat automatique, obtenir des récompenses selon le résultat, débloquer de nouvelles possibilités et repousser son record d’étage.

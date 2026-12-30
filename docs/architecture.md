@@ -119,4 +119,6 @@ npm test
 npm run build
 ```
 
+Le workflow `.github/workflows/ci.yml` reproduit ces validations avec Node.js 22 sur chaque PR vers `main` et sur chaque push dans `main`, après `npm ci`.
+
 Les **68 tests** de cette branche couvrent les formules, les paliers et plafonds, les modifications d’équipement, le stockage, les labels, les 80 contenus et la progression. Huit tests vérifient la structure 3 combats + boss, la difficulté croissante, le refus d’une descente trop facile et les stat checks chiffrés des étages 1 et 2. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.
