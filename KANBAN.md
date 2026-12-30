@@ -23,8 +23,9 @@ Labels de type en complément : `feature`, `ui`, `tech`, `bug`, `equilibrage`.
 | `vibe/combat-0d0f92` | Rounds déterministes et journal de combat | #6 |
 | `vibe/inventaire-0d0f92` | Interface et persistance de l’inventaire | #3 |
 | `vibe/equipement-0d0f92` | Interface d’équipement et effets en combat | #5, #7, #8 |
+| `vibe/talents-sorts-0d0f92` | Arbre de talents, sorts actifs et respec | #9 |
 
-Les branches de progression, talents et UI générale seront créées lorsque leur travail commencera. Une PR est ouverte uniquement lorsqu’elle contient des commits prêts à être relus et testés.
+Les branches de progression et d’UI générale seront créées lorsque leur travail commencera. Une PR est ouverte uniquement lorsqu’elle contient des commits prêts à être relus et testés.
 
 ## 📋 Backlog (`status/backlog`)
 
@@ -62,5 +63,6 @@ Les branches de progression, talents et UI générale seront créées lorsque le
 - **#4** : les formules configurables sont dans `main` ; elles restent à équilibrer et à brancher au moteur de #6.
 - **#6** : les formules et la Hâte sont prêtes ; la boucle complète de rounds reste à construire.
 - **#7/#8** : les contenus et modifications de base sont dans `main` ; les interfaces et effets en combat restent à faire.
+- **#9** : l’arbre cible à cinq branches est documenté dans `TECH_TREE.md` ; les points, sorts et l’interface restent à implémenter.
 - **#13** : Vitest et les tests existent déjà dans `main` ; le label et le périmètre initial sont à réévaluer.
 - **#20** : la structure a été simplifiée autour de `main` ; l’issue peut être fermée après validation de cette organisation.

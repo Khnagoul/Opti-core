@@ -98,8 +98,9 @@ Le registre `CONTENT_REGISTRY` contient **80 identifiants uniques**. Les armes c
 | `vibe/combat-0d0f92` | Rounds déterministes et journal | #6 |
 | `vibe/inventaire-0d0f92` | Interface et persistance de l’inventaire | #3 |
 | `vibe/equipement-0d0f92` | Interface d’équipement et effets en combat | #5, #7, #8 |
+| `vibe/talents-sorts-0d0f92` | Arbre de talents, sorts actifs et respec | #9 |
 
-Les branches de progression, talents et UI générale seront créées lorsque leur travail commencera. Les issues GitHub suivent les statuts fonctionnels ; `main` suit le code intégré.
+Les branches de progression et d’UI générale seront créées lorsque leur travail commencera. Les issues GitHub suivent les statuts fonctionnels ; `main` suit le code intégré.
 
 ## Vérification
 
