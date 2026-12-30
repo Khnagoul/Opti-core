@@ -63,7 +63,7 @@ Le bonus est plafonné à **+4 attaques** à partir de 200. `getHasteAttackProfi
 
 `runCombat` fait jouer le joueur en premier, applique les attaques de Hâte, les critiques et la mitigation, puis fait jouer l’ennemi si celui-ci est encore vivant. Chaque attaque arrondit ses dégâts mitigés avec `max(1, Math.round(dégâts))`. Le combat s’arrête immédiatement à **0 PV**, avec une limite de 100 rounds par défaut. Les états sont immuables et chaque attaque produit un événement ordonné contenant le round, le combat, l’attaque, les dégâts et les PV restants. Le générateur aléatoire est injectable pour reproduire les critiques.
 
-`runEncounter` impose **exactement 3 adversaires**. Les PV du joueur sont conservés entre les combats, avec un soin optionnel plafonné aux PV maximum, et une défaite arrête immédiatement la rencontre.
+`runEncounter` impose **exactement 3 adversaires, combattus un par un** : le suivant ne commence qu’après la mort du précédent, et un seul ennemi participe à chaque combat. Les PV du joueur sont conservés entre les combats, avec un soin optionnel plafonné aux PV maximum, et une défaite arrête immédiatement la rencontre.
 
 `src/domain/combat/scenario.ts` définit un build test avec `lame-rouillee` et une gemme `force-endurance` : 8 Force, 6 Endurance, 220 PV et **5,145 dégâts moyens par round**. Les trois ennemis test ont ainsi **15, 19 et 23 PV**, calculés depuis ce DPS pour viser trois rounds. Sans critique, les arrondis produisent réellement **3, 4 et 5 rounds**, et le joueur termine avec **191 PV**. Ces adversaires restent hors des 80 contenus du registre. Le journal est prêt pour une future interface, mais l’animation à l’écran et les effets spéciaux non statistiques ne sont pas encore implémentés.
 

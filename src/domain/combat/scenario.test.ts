@@ -48,6 +48,22 @@ describe('scénario de combat de référence', () => {
     expect(result.events.every((event) => event.defenderHp >= 0)).toBe(true);
   });
 
+  it('combat les adversaires un par un sans mélanger leurs événements', () => {
+    const result = runEncounter(createBaseTestBuild(), TEST_ENCOUNTER, { random: () => 0.99 });
+    const combatIndices = result.events.map((event) => event.combatIndex);
+
+    expect(combatIndices).toEqual([...combatIndices].sort((a, b) => a - b));
+    for (const combat of result.combats) {
+      const events = result.events.filter((event) => event.combatIndex === combat.combatIndex);
+      const participants = new Set(events.flatMap((event) => [event.attackerId, event.defenderId]));
+      expect(participants).toEqual(new Set(['joueur-test', combat.enemy.id]));
+      expect(events.at(-1)).toMatchObject({ defenderId: combat.enemy.id, defenderHp: 0 });
+    }
+    for (let combatIndex = 1; combatIndex < result.combats.length; combatIndex += 1) {
+      expect(combatIndices.lastIndexOf(combatIndex)).toBeLessThan(combatIndices.indexOf(combatIndex + 1));
+    }
+  });
+
   it('plafonne les soins entre les combats aux PV maximum', () => {
     const result = runEncounter(createBaseTestBuild(), TEST_ENCOUNTER, {
       random: () => 0.99,

@@ -84,7 +84,7 @@ Les bonus génériques utilisent `damage_bonus`. Les bonus spécifiques utilisen
 
 `engine.ts` utilise ces formules sans les dupliquer. `getLoadoutStats` fusionne les stats de base et celles de toutes les instances d’équipement ; la première arme détermine les dégâts de base et leur type. `runCombat` alterne joueur puis ennemi, arrête les actions dès qu’un combattant atteint 0 PV et retourne des événements immuables. Les dégâts mitigés sont arrondis avec un minimum de 1. Le RNG et les coefficients sont injectables.
 
-`runEncounter` impose trois ennemis, conserve les PV du joueur et s’arrête sur une défaite. `scenario.ts` calibre trois ennemis hors `CONTENT_REGISTRY` à partir du DPS moyen de `lame-rouillee` avec `force-endurance` : 5,145 DPS et 15/19/23 PV. L’interface d’animation consommera les événements ultérieurement ; elle ne fait pas partie du moteur pur.
+`runEncounter` impose trois ennemis combattus séquentiellement, jamais simultanément : chaque combat ne contient que le joueur et son adversaire actif, et le suivant attend la mort du précédent. Le moteur conserve les PV du joueur et s’arrête sur une défaite. `scenario.ts` calibre trois ennemis hors `CONTENT_REGISTRY` à partir du DPS moyen de `lame-rouillee` avec `force-endurance` : 5,145 DPS et 15/19/23 PV. L’interface d’animation consommera les événements ultérieurement ; elle ne fait pas partie du moteur pur.
 
 ## Contenus
 
@@ -114,4 +114,4 @@ npm test
 npm run build
 ```
 
-Les **75 tests** couvrent les formules, les paliers et plafonds, l’agrégation des stats, les modifications d’équipement, le stockage, les labels, les 80 contenus et le moteur de rounds. Les tests de scénario vérifient les 15/19/23 PV des ennemis, leur mort à 0 PV, la conservation des PV du joueur, les critiques reproductibles et l’arrêt sur défaite. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.
+Les **76 tests** couvrent les formules, les paliers et plafonds, l’agrégation des stats, les modifications d’équipement, le stockage, les labels, les 80 contenus et le moteur de rounds. Les tests de scénario vérifient les 15/19/23 PV des ennemis, leur mort à 0 PV, la conservation des PV du joueur, les critiques reproductibles et l’arrêt sur défaite. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.

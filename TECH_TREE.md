@@ -42,7 +42,7 @@ flowchart TB
 | Talents et sorts | Emplacements de contenu à définir | Arbre de talents, sorts actifs et synergies | #9 |
 | Progression | Aucune boucle de récompenses pour le moment | Loot, étages, économie et méta-progression | #10, #11 |
 | Interface | Modules métier séparés de l’UI | Écran de préparation du build | #14 |
-| Tests | Vitest et 60 tests dans `main` | 75 tests sur la branche de #6 ; étendre encore la couverture et réévaluer le périmètre initial | #13 |
+| Tests | Vitest et 60 tests dans `main` | 76 tests sur la branche de #6 ; étendre encore la couverture et réévaluer le périmètre initial | #13 |
 
 ### Idées futures sans issue dédiée
 
