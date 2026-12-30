@@ -6,9 +6,10 @@ export const CORE_STAT_IDS = [
   'spirit',
   'all_stats',
   'armor',
-  'attack_power',
+  'damage_bonus',
   'spell_power',
   'melee_damage',
+  'ranged_damage',
   'critical_strike_rating',
   'haste_rating',
   'hit_rating',
@@ -26,6 +27,7 @@ export const CORE_STAT_IDS = [
 ] as const;
 
 export const LEGACY_STAT_IDS = [
+  'attack_power',
   'attack',
   'defense',
   'maxHp',
@@ -39,6 +41,7 @@ export const LEGACY_STAT_IDS = [
 export const STAT_IDS = [...CORE_STAT_IDS, ...LEGACY_STAT_IDS] as const;
 
 export const RARITIES = ['common', 'rare', 'epic', 'mythic'] as const;
+export const DAMAGE_TYPES = ['melee', 'ranged', 'magic'] as const;
 export const EQUIPMENT_CATEGORIES = ['weapon', 'armor', 'focus'] as const;
 export const GEM_COLORS = ['red', 'blue', 'yellow', 'green', 'purple', 'orange', 'meta', 'prismatic'] as const;
 export const STORAGE_CATEGORIES = ['weapon', 'armor', 'enchantment', 'gem'] as const;
@@ -47,6 +50,7 @@ export type CoreStatId = (typeof CORE_STAT_IDS)[number];
 export type LegacyStatId = (typeof LEGACY_STAT_IDS)[number];
 export type StatId = (typeof STAT_IDS)[number];
 export type Rarity = (typeof RARITIES)[number];
+export type DamageType = (typeof DAMAGE_TYPES)[number];
 export type EquipmentCategory = (typeof EQUIPMENT_CATEGORIES)[number];
 export type GemColor = (typeof GEM_COLORS)[number];
 export type StorageCategory = (typeof STORAGE_CATEGORIES)[number];
@@ -72,6 +76,7 @@ interface ContentBase {
   readonly price: number;
   readonly unlockCost: number;
   readonly minFloor: number;
+  readonly storageSize: number;
 }
 
 export interface EquipmentDefinition extends ContentBase {
@@ -81,6 +86,14 @@ export interface EquipmentDefinition extends ContentBase {
   readonly baseStats: readonly StatBonus[];
   readonly socketCount: number;
   readonly effects: readonly EffectDefinition[];
+  readonly baseDamage?: number;
+  readonly damageType?: DamageType;
+}
+
+export interface WeaponDefinition extends EquipmentDefinition {
+  readonly category: 'weapon';
+  readonly baseDamage: number;
+  readonly damageType: DamageType;
 }
 
 export interface GemDefinition extends ContentBase {
