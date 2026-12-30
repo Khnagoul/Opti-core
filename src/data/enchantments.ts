@@ -11,6 +11,7 @@ function enchantment(
   bonuses: readonly StatBonus[],
   description: string,
   effects: readonly EffectDefinition[] = [],
+  storageSize = 1,
 ): EnchantmentDefinition {
   return {
     id,
@@ -21,6 +22,7 @@ function enchantment(
     price,
     unlockCost,
     minFloor,
+    storageSize,
     target,
     bonuses,
     effects,

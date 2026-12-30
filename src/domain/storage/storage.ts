@@ -1,4 +1,4 @@
-import type { StorageCategory } from '../shared/types';
+import type { ContentDefinition, StorageCategory } from '../shared/types';
 
 export { STORAGE_CATEGORIES } from '../shared/types';
 export type { StorageCategory } from '../shared/types';
@@ -7,6 +7,7 @@ export interface StoredItem {
   readonly id: string;
   readonly name: string;
   readonly category: StorageCategory;
+  readonly storageSize: number;
 }
 
 export interface StorageEntry {
@@ -31,6 +32,31 @@ function assertPositiveQuantity(quantity: number): void {
   }
 }
 
+function assertValidStorageSize(storageSize: number): void {
+  if (!Number.isInteger(storageSize) || storageSize <= 0) {
+    throw new Error('La taille de stockage doit être un entier positif');
+  }
+}
+
+export function toStoredItem(definition: ContentDefinition): StoredItem {
+  let category: StorageCategory;
+
+  if (definition.kind === 'gem' || definition.kind === 'enchantment') {
+    category = definition.kind;
+  } else if (definition.category === 'focus') {
+    throw new Error(`Catégorie de stockage absente pour : ${definition.id}`);
+  } else {
+    category = definition.category;
+  }
+
+  return {
+    id: definition.id,
+    name: definition.name,
+    category,
+    storageSize: definition.storageSize,
+  };
+}
+
 export function createStorage(definition: StorageDefinition): Storage {
   if (!Number.isInteger(definition.capacity) || definition.capacity < 0) {
     throw new Error('Capacité de contenant invalide');
@@ -43,18 +69,26 @@ export function getStoredQuantity(storage: Storage): number {
   return storage.entries.reduce((total, entry) => total + entry.quantity, 0);
 }
 
+export function getUsedCapacity(storage: Storage): number {
+  return storage.entries.reduce(
+    (total, entry) => total + entry.item.storageSize * entry.quantity,
+    0,
+  );
+}
+
 export function getRemainingCapacity(storage: Storage): number {
-  return storage.capacity - getStoredQuantity(storage);
+  return storage.capacity - getUsedCapacity(storage);
 }
 
 export function addToStorage(storage: Storage, item: StoredItem, quantity = 1): Storage {
   assertPositiveQuantity(quantity);
+  assertValidStorageSize(item.storageSize);
 
   if (item.category !== storage.category) {
     throw new Error(`Catégorie refusée : ${item.category}`);
   }
 
-  if (getRemainingCapacity(storage) < quantity) {
+  if (getRemainingCapacity(storage) < item.storageSize * quantity) {
     throw new Error('Capacité maximale atteinte');
   }
 

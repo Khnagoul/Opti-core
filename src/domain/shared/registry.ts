@@ -18,6 +18,10 @@ export function createContentRegistry(definitions: readonly ContentDefinition[])
       throw new Error(`Nombre de sockets invalide pour : ${definition.id}`);
     }
 
+    if (!Number.isInteger(definition.storageSize) || definition.storageSize <= 0) {
+      throw new Error(`Taille de stockage invalide pour : ${definition.id}`);
+    }
+
     registry.set(definition.id, definition);
   }
 

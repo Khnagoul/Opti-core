@@ -46,7 +46,8 @@ Les identifiants techniques des nouveaux contenus sont stables et en anglais. Le
 - les bonus avec une valeur et une unité `flat` ou `percent` ;
 - les effets spéciaux distincts des stats ;
 - les raretés, couleurs et catégories de stockage ;
-- les métadonnées de prix, de coût de déblocage et d’étage minimum.
+- les métadonnées de prix, de coût de déblocage et d’étage minimum ;
+- la taille de stockage entière de chaque contenu.
 
 `CORE_STAT_IDS` est la référence pour les nouveaux contenus. `LEGACY_STAT_IDS` est réservé à la migration des anciennes PR.
 
@@ -74,7 +75,7 @@ Le registre `CONTENT_REGISTRY` contient **80 identifiants uniques**. Les 20 armu
 | **#15 — documentation** | Kanban et arbre technique de suivi. |
 | **#16 — modifications** | Sertissage, retrait, enchantement et stocks associés, en réutilisant les types et les contenus de #19. |
 | **#17 — labels d’emplacement** | Labels français optionnels important `ArmorSlot` de #19 ; aucune liste de slots dupliquée. |
-| **#18 — stockage** | Contenants dans `domain/storage`, utilisant `StorageCategory` et exportés par `data/index.ts` hors du registre. |
+| **#18 — stockage** | Contenants dans `domain/storage` et capacité en emplacements selon la `storageSize` des contenus ; contenants exportés par `data/index.ts` hors du registre. |
 | **#19 — socle** | Types partagés, calculs transverses, registre et sets de 20 contenus. |
 
 La dépendance est à sens unique : **#16, #17 et #18 utilisent #19**, jamais l’inverse. Tant que #19 n’est pas fusionnée, ces PR sont empilées sur sa branche.
