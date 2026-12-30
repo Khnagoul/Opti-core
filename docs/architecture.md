@@ -54,6 +54,8 @@ Les identifiants techniques des nouveaux contenus sont stables et en anglais. Le
 
 `src/domain/shared/registry.ts` impose des identifiants non vides et uniques dans tout le contenu, ainsi qu’un nombre de sockets valide pour les équipements.
 
+`src/domain/shared/stats.ts` calcule aussi le profil d’attaques de `haste_rating`. La Hâte effective applique les bonus `percent` au score `flat`, puis les paliers 20 / 50 / 100 / 200 accordent chacun une attaque bonus par round, plafonnée à +4. `getHasteAttackProfile` expose également le prochain palier pour l’interface.
+
 ## Contenus centralisés dans #19
 
 | Domaine | Quantité | Emplacement |
@@ -75,6 +77,6 @@ Le registre `CONTENT_REGISTRY` contient **80 identifiants uniques**. Les 20 armu
 | **#16 — modifications** | Sertissage, retrait, enchantement et stocks associés, en réutilisant les types et les contenus de #19. |
 | **#17 — emplacements** | Uniquement les 10 emplacements et leurs labels ; aucun exemple d’armure. |
 | **#18 — stockage** | Contenants spécialisés, à aligner sur `StorageCategory`. |
-| **#19 — socle** | Types partagés, calculs transverses, registre et sets de 20 contenus. |
+| **#19 — socle** | Types partagés, calculs transverses dont les paliers de Hâte, registre et sets de 20 contenus. |
 
 La dépendance est à sens unique : **#16 utilise #19**, jamais l’inverse. Tant que #19 n’est pas fusionnée, #16 est empilée sur sa branche.

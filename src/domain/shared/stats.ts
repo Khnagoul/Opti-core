@@ -1,6 +1,8 @@
 import type { StatBonus, StatId } from './types';
 
 export const PRIMARY_STAT_IDS = ['strength', 'agility', 'stamina', 'intellect', 'spirit'] as const;
+export const HASTE_ATTACK_THRESHOLDS = [20, 50, 100, 200] as const;
+export const MAX_HASTE_BONUS_ATTACKS = HASTE_ATTACK_THRESHOLDS.length;
 
 export interface StatValue {
   readonly flat: number;
@@ -8,6 +10,14 @@ export interface StatValue {
 }
 
 export type StatValues = Partial<Record<StatId, StatValue>>;
+
+export interface HasteAttackProfile {
+  readonly effectiveHaste: number;
+  readonly baseAttacks: number;
+  readonly bonusAttacks: number;
+  readonly totalAttacks: number;
+  readonly nextThreshold: number | null;
+}
 
 export function addStatBonuses(...sources: (readonly StatBonus[])[]): StatValues {
   const total: StatValues = {};
@@ -51,4 +61,31 @@ export function calculateStats(...sources: (readonly StatBonus[])[]): StatValues
 
 export function getFlatStat(stats: StatValues, stat: StatId): number {
   return stats[stat]?.flat ?? 0;
+}
+
+export function getHasteAttackProfile(stats: StatValues, baseAttacks = 1): HasteAttackProfile {
+  if (!Number.isInteger(baseAttacks) || baseAttacks < 1) {
+    throw new Error('Le nombre d’attaques de base doit être un entier positif');
+  }
+
+  const haste = stats.haste_rating ?? { flat: 0, percent: 0 };
+  const effectiveHaste = haste.flat * (1 + haste.percent);
+  if (!Number.isFinite(effectiveHaste) || effectiveHaste < 0) {
+    throw new Error('Score de hâte invalide');
+  }
+
+  const bonusAttacks = HASTE_ATTACK_THRESHOLDS.filter(
+    (threshold) => effectiveHaste >= threshold,
+  ).length;
+  const nextThreshold = HASTE_ATTACK_THRESHOLDS.find(
+    (threshold) => effectiveHaste < threshold,
+  ) ?? null;
+
+  return {
+    effectiveHaste,
+    baseAttacks,
+    bonusAttacks,
+    totalAttacks: baseAttacks + bonusAttacks,
+    nextThreshold,
+  };
 }
