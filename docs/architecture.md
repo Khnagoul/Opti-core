@@ -24,6 +24,9 @@ src/
 │   │   ├── combat.ts
 │   │   ├── engine.ts
 │   │   └── scenario.ts
+│   ├── progression/
+│   │   ├── floors.ts
+│   │   └── floor-scenario.ts
 │   ├── shared/
 │   │   ├── types.ts
 │   │   ├── stats.ts
@@ -40,7 +43,8 @@ src/
 | Module | Responsabilité |
 |---|---|
 | `domain/shared` | Types, bonus `flat`/`percent`, calcul des stats, registre et instances d’équipement |
-| `domain/combat` | Formules pures, résolution des rounds, rencontres de trois combats et scénarios test |
+| `domain/combat` | Formules pures, résolution des rounds, rencontres et scénarios test |
+| `domain/progression` | Structure des étages, difficulté croissante et calibration des boss |
 | `domain/weapons` | Recherche et calcul des armes |
 | `domain/armors` | Emplacements canoniques et valeur d’armure |
 | `domain/equipment` | Sertissage, retrait des gemmes, enchantements et stocks |
@@ -86,6 +90,12 @@ Les bonus génériques utilisent `damage_bonus`. Les bonus spécifiques utilisen
 
 `runEncounter` impose trois ennemis combattus séquentiellement, jamais simultanément : chaque combat ne contient que le joueur et son adversaire actif, et le suivant attend la mort du précédent. Le moteur conserve les PV du joueur et s’arrête sur une défaite. `scenario.ts` calibre trois ennemis hors `CONTENT_REGISTRY` à partir du DPS moyen de `lame-rouillee` avec `force-endurance` : 5,145 DPS et 15/19/23 PV. L’interface d’animation consommera les événements ultérieurement ; elle ne fait pas partie du moteur pur.
 
+## Étages
+
+`domain/progression/floors.ts` reste un module pur séparé du moteur de rounds. `createFloor` produit trois adversaires puis un boss à partir d’un build optimisé de référence. Les profils des combats ciblent 2/3/4 rounds et appliquent une croissance de profondeur de ×1,5. `descendFloor` vérifie que les PV et dégâts de chaque combat, ainsi que les PV, dégâts et DPS requis du boss, augmentent strictement.
+
+Le boss utilise `DEFAULT_FLOOR_BALANCE` : ratio DPS de référence/requis de **1,05**, limite de **10 rounds**, armure de **30** et objectif de **95 % des PV du joueur absorbés** avant sa mort. `getBossRequiredDps` expose `PV / roundLimit`. `evaluateBossCheck` calcule le DPS moyen après mitigation, les rounds nécessaires et les PV restants ; il exige à la fois le DPS et la survie. Les tests vérifient un échec des builds non optimisés et une réussite à environ 5 % de marge avec les builds de référence des étages 1 et 2. L’adaptateur vers le moteur, les récompenses et le record persistant restent séparés.
+
 ## Contenus
 
 | Domaine | Quantité | Emplacement |
@@ -102,10 +112,11 @@ Le registre `CONTENT_REGISTRY` contient **80 identifiants uniques**. Les armes c
 | Branche | Périmètre | Issues |
 |---|---|---|
 | `vibe/combat-0d0f92` | Rounds déterministes et journal | #6 |
+| `vibe/etages-0d0f92` | Structure 3 combats + boss et stat check | #11 |
 | `vibe/inventaire-0d0f92` | Interface et persistance de l’inventaire | #3 |
 | `vibe/equipement-0d0f92` | Interface d’équipement et effets en combat | #5, #7, #8 |
 
-Les branches de progression, talents et UI générale seront créées lorsque leur travail commencera. Les issues GitHub suivent les statuts fonctionnels ; `main` suit le code intégré.
+Les branches de talents et d’UI générale seront créées lorsque leur travail commencera. Les issues GitHub suivent les statuts fonctionnels ; `main` suit le code intégré.
 
 ## Vérification
 
@@ -114,4 +125,6 @@ npm test
 npm run build
 ```
 
-Les **76 tests** couvrent les formules, les paliers et plafonds, l’agrégation des stats, les modifications d’équipement, le stockage, les labels, les 80 contenus et le moteur de rounds. Les tests de scénario vérifient les 15/19/23 PV des ennemis, leur mort à 0 PV, la conservation des PV du joueur, les critiques reproductibles et l’arrêt sur défaite. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.
+Le workflow `.github/workflows/ci.yml` reproduit ces validations avec Node.js 22 sur chaque PR vers `main` et sur chaque push dans `main`, après `npm ci`.
+
+Les tests couvrent les formules, les paliers et plafonds, l’agrégation des stats, les modifications d’équipement, le stockage, les labels, les 80 contenus, le moteur de rounds et la progression. Les scénarios vérifient les ennemis à 0 PV, la conservation des PV du joueur, les critiques reproductibles, l’arrêt sur défaite, la difficulté croissante et les stat checks des boss. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.

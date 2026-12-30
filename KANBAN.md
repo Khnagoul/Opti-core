@@ -21,10 +21,11 @@ Labels de type en complément : `feature`, `ui`, `tech`, `bug`, `equilibrage`.
 | Branche | Périmètre | Issues |
 |---|---|---|
 | `vibe/combat-0d0f92` | Rounds déterministes et journal de combat | #6 |
+| `vibe/etages-0d0f92` | Structure 3 combats + boss et stat check | #11 |
 | `vibe/inventaire-0d0f92` | Interface et persistance de l’inventaire | #3 |
 | `vibe/equipement-0d0f92` | Interface d’équipement et effets en combat | #5, #7, #8 |
 
-Les branches de progression, talents et UI générale seront créées lorsque leur travail commencera. Une PR est ouverte uniquement lorsqu’elle contient des commits prêts à être relus et testés.
+Les branches de talents et d’UI générale seront créées lorsque leur travail commencera. Une PR est ouverte uniquement lorsqu’elle contient des commits prêts à être relus et testés.
 
 ## 📋 Backlog (`status/backlog`)
 
@@ -32,7 +33,6 @@ Les branches de progression, talents et UI générale seront créées lorsque le
 - [ ] [#8 — Système d'enchantements basiques](https://github.com/Khnagoul/Opti-core/issues/8)
 - [ ] [#9 — Arbre de talents + sorts actifs](https://github.com/Khnagoul/Opti-core/issues/9)
 - [ ] [#10 — Récompenses de fin de combat & loot](https://github.com/Khnagoul/Opti-core/issues/10)
-- [ ] [#11 — Progression d'étages & difficulté croissante](https://github.com/Khnagoul/Opti-core/issues/11)
 - [ ] [#12 — Système de comparaison de stuff](https://github.com/Khnagoul/Opti-core/issues/12)
 - [ ] [#14 — Écran de préparation de build avant le run](https://github.com/Khnagoul/Opti-core/issues/14)
 
@@ -45,7 +45,7 @@ Les branches de progression, talents et UI générale seront créées lorsque le
 
 ## 🚧 En cours (`status/in-progress`)
 
-- _Aucun label `status/in-progress` pour le moment._
+- [ ] [#11 — Progression d'étages & difficulté croissante](https://github.com/Khnagoul/Opti-core/issues/11) — structure intégrée dans `main` ; intégration moteur et record restants.
 
 ## 👀 Review / Test (`status/review`)
 
@@ -59,7 +59,8 @@ Les branches de progression, talents et UI générale seront créées lorsque le
 
 - **#3** : le domaine du stockage et `storageSize` sont dans `main` ; l’interface et la persistance restent à faire.
 - **#4** : les formules configurables sont dans `main` ; leur intégration au moteur est en revue dans #6 et l’équilibrage reste à faire.
-- **#6** : le moteur de trois combats, les événements et trois ennemis calibrés sont implémentés sur `vibe/combat-0d0f92` avec 76 tests au total ; l’interface, les récompenses et les effets spéciaux restent à faire.
+- **#6** : le moteur de trois combats, les événements et trois ennemis calibrés sont implémentés sur `vibe/combat-0d0f92` ; l’interface, les récompenses et les effets spéciaux restent à faire.
+- **#11** : la structure 3 combats + boss et les stat checks sont intégrés dans `main` ; l’intégration au moteur, les récompenses et le record persistant restent à faire.
 - **#7/#8** : les contenus et modifications de base sont dans `main` ; les interfaces et effets en combat restent à faire.
 - **#13** : Vitest et les tests existent déjà dans `main` ; le label et le périmètre initial sont à réévaluer.
 - **#20** : la structure a été simplifiée autour de `main` ; l’issue peut être fermée après validation de cette organisation.
