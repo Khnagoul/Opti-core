@@ -57,6 +57,16 @@ La stat `haste_rating` utilise une Hâte effective calculée avec `score plat ×
 
 Le bonus est plafonné à **+4 attaques** à partir de 200. `getHasteAttackProfile` expose la Hâte effective, les attaques de base, bonus et totales, ainsi que le prochain palier pour l’interface.
 
+## Moteur de rounds et rencontres
+
+`src/domain/combat/engine.ts` résout les combats sans DOM ni Three.js. `createPlayerCombatant` additionne les stats de base, les équipements, les gemmes et les enchantements avec `getLoadoutStats`. La première arme du build fournit `baseDamage` et `damageType` ; tous les équipements contribuent à leurs stats. Des bonus externes, comme de futurs talents, peuvent être fournis dans `baseStats`.
+
+`runCombat` fait jouer le joueur en premier, applique les attaques de Hâte, les critiques et la mitigation, puis fait jouer l’ennemi si celui-ci est encore vivant. Chaque attaque arrondit ses dégâts mitigés avec `max(1, Math.round(dégâts))`. Le combat s’arrête immédiatement à **0 PV**, avec une limite de 100 rounds par défaut. Les états sont immuables et chaque attaque produit un événement ordonné contenant le round, le combat, l’attaque, les dégâts et les PV restants. Le générateur aléatoire est injectable pour reproduire les critiques.
+
+`runEncounter` impose **exactement 3 adversaires**. Les PV du joueur sont conservés entre les combats, avec un soin optionnel plafonné aux PV maximum, et une défaite arrête immédiatement la rencontre.
+
+`src/domain/combat/scenario.ts` définit un build test avec `lame-rouillee` et une gemme `force-endurance` : 8 Force, 6 Endurance, 220 PV et **5,145 dégâts moyens par round**. Les trois ennemis test ont ainsi **15, 19 et 23 PV**, calculés depuis ce DPS pour viser trois rounds. Sans critique, les arrondis produisent réellement **3, 4 et 5 rounds**, et le joueur termine avec **191 PV**. Ces adversaires restent hors des 80 contenus du registre. Le journal est prêt pour une future interface, mais l’animation à l’écran et les effets spéciaux non statistiques ne sont pas encore implémentés.
+
 ## Modifications d’équipement
 
 Le module pur `src/domain/equipment/modifications.ts` réutilise les `EquipmentInstance` et les contenus de `src/data`. Il permet de sertir ou retirer des gemmes sur les armes et armures, d’appliquer ou retirer un enchantement compatible et de gérer des stocks limités. Chaque opération retourne une nouvelle instance sans muter la précédente.

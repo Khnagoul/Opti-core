@@ -1,4 +1,4 @@
-import { calculateStats, type StatValues } from './stats';
+import { calculateStats, mergeStatValues, type StatValues } from './stats';
 import type { EnchantmentDefinition, EquipmentDefinition, GemDefinition } from './types';
 
 export interface EquipmentInstance {
@@ -25,4 +25,11 @@ export function getEquipmentStats(instance: EquipmentInstance): StatValues {
     ...instance.gems.map((gem) => gem?.bonuses ?? []),
     instance.enchantment?.bonuses ?? [],
   );
+}
+
+export function getLoadoutStats(
+  instances: readonly EquipmentInstance[],
+  baseStats: StatValues = {},
+): StatValues {
+  return mergeStatValues(baseStats, ...instances.map((instance) => getEquipmentStats(instance)));
 }

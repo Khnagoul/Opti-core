@@ -21,7 +21,9 @@ src/
 │   └── index.ts
 ├── domain/
 │   ├── combat/
-│   │   └── combat.ts
+│   │   ├── combat.ts
+│   │   ├── engine.ts
+│   │   └── scenario.ts
 │   ├── shared/
 │   │   ├── types.ts
 │   │   ├── stats.ts
@@ -38,7 +40,7 @@ src/
 | Module | Responsabilité |
 |---|---|
 | `domain/shared` | Types, bonus `flat`/`percent`, calcul des stats, registre et instances d’équipement |
-| `domain/combat` | Formules pures de dégâts, critique, mitigation, PV et Esprit |
+| `domain/combat` | Formules pures, résolution des rounds, rencontres de trois combats et scénarios test |
 | `domain/weapons` | Recherche et calcul des armes |
 | `domain/armors` | Emplacements canoniques et valeur d’armure |
 | `domain/equipment` | Sertissage, retrait des gemmes, enchantements et stocks |
@@ -80,6 +82,10 @@ Les bonus génériques utilisent `damage_bonus`. Les bonus spécifiques utilisen
 
 `getHasteAttackProfile` calcule la Hâte effective avec `score plat × (1 + bonus %)`. Les paliers **20 / 50 / 100 / 200** accordent chacun une attaque bonus par round, avec un maximum de **+4 attaques**.
 
+`engine.ts` utilise ces formules sans les dupliquer. `getLoadoutStats` fusionne les stats de base et celles de toutes les instances d’équipement ; la première arme détermine les dégâts de base et leur type. `runCombat` alterne joueur puis ennemi, arrête les actions dès qu’un combattant atteint 0 PV et retourne des événements immuables. Les dégâts mitigés sont arrondis avec un minimum de 1. Le RNG et les coefficients sont injectables.
+
+`runEncounter` impose trois ennemis, conserve les PV du joueur et s’arrête sur une défaite. `scenario.ts` calibre trois ennemis hors `CONTENT_REGISTRY` à partir du DPS moyen de `lame-rouillee` avec `force-endurance` : 5,145 DPS et 15/19/23 PV. L’interface d’animation consommera les événements ultérieurement ; elle ne fait pas partie du moteur pur.
+
 ## Contenus
 
 | Domaine | Quantité | Emplacement |
@@ -108,4 +114,4 @@ npm test
 npm run build
 ```
 
-Les tests couvrent les formules, les paliers et plafonds, les modifications d’équipement, le stockage, les labels et les 80 contenus. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.
+Les **75 tests** couvrent les formules, les paliers et plafonds, l’agrégation des stats, les modifications d’équipement, le stockage, les labels, les 80 contenus et le moteur de rounds. Les tests de scénario vérifient les 15/19/23 PV des ennemis, leur mort à 0 PV, la conservation des PV du joueur, les critiques reproductibles et l’arrêt sur défaite. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.

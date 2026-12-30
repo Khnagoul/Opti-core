@@ -41,7 +41,6 @@ Les branches de progression, talents et UI générale seront créées lorsque le
 - [ ] [#3 — Système de base d'inventaire](https://github.com/Khnagoul/Opti-core/issues/3)
 - [ ] [#4 — Équation de dégâts simple](https://github.com/Khnagoul/Opti-core/issues/4)
 - [ ] [#5 — Interface d'équipement (arme/armure)](https://github.com/Khnagoul/Opti-core/issues/5)
-- [ ] [#6 — Boucle de combat automatique](https://github.com/Khnagoul/Opti-core/issues/6)
 - [ ] [#13 — Setup tests unitaires (Vitest) sur les calculs](https://github.com/Khnagoul/Opti-core/issues/13)
 
 ## 🚧 En cours (`status/in-progress`)
@@ -50,7 +49,7 @@ Les branches de progression, talents et UI générale seront créées lorsque le
 
 ## 👀 Review / Test (`status/review`)
 
-- _Aucun label `status/review` pour le moment._
+- [ ] [#6 — Boucle de combat automatique](https://github.com/Khnagoul/Opti-core/issues/6) — moteur de trois combats en revue ; interface et récompenses restantes.
 
 ## ✅ Terminé (`status/done`)
 
@@ -59,8 +58,8 @@ Les branches de progression, talents et UI générale seront créées lorsque le
 ## Synchronisation avec le code intégré
 
 - **#3** : le domaine du stockage et `storageSize` sont dans `main` ; l’interface et la persistance restent à faire.
-- **#4** : les formules configurables sont dans `main` ; elles restent à équilibrer et à brancher au moteur de #6.
-- **#6** : les formules et la Hâte sont prêtes ; la boucle complète de rounds reste à construire.
+- **#4** : les formules configurables sont dans `main` ; leur intégration au moteur est en revue dans #6 et l’équilibrage reste à faire.
+- **#6** : le moteur de trois combats, les événements et trois ennemis calibrés sont implémentés sur `vibe/combat-0d0f92` avec 75 tests au total ; l’interface, les récompenses et les effets spéciaux restent à faire.
 - **#7/#8** : les contenus et modifications de base sont dans `main` ; les interfaces et effets en combat restent à faire.
 - **#13** : Vitest et les tests existent déjà dans `main` ; le label et le périmètre initial sont à réévaluer.
 - **#20** : la structure a été simplifiée autour de `main` ; l’issue peut être fermée après validation de cette organisation.

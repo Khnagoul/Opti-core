@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { createEquipmentInstance, getEquipmentStats } from './equipment';
+import { createEquipmentInstance, getEquipmentStats, getLoadoutStats, type EquipmentInstance } from './equipment';
 import { addStatBonuses, calculateStats, getFlatStat } from './stats';
 import type { EnchantmentDefinition, GemDefinition, WeaponDefinition } from './types';
 
@@ -77,5 +77,33 @@ describe('stats et équipements partagés', () => {
     expect(instance.gems).toHaveLength(2);
     expect(getEquipmentStats(withEnchantment).damage_bonus).toEqual({ flat: 10, percent: 0.1 });
     expect(getEquipmentStats(withEnchantment).strength?.flat).toBe(6);
+  });
+
+  it('cumule les stats de base, les pourcentages et all_stats entre équipements', () => {
+    const instance = createEquipmentInstance(equipment);
+    const firstDefinition: WeaponDefinition = {
+      ...equipment,
+      baseStats: [
+        { stat: 'strength', value: 2, unit: 'flat' },
+        { stat: 'damage_bonus', value: 0.1, unit: 'percent' },
+      ],
+    };
+    const secondDefinition: WeaponDefinition = {
+      ...equipment,
+      id: 'sword-2',
+      baseStats: [
+        { stat: 'strength', value: 3, unit: 'flat' },
+        { stat: 'damage_bonus', value: 0.2, unit: 'percent' },
+      ],
+    };
+    const first: EquipmentInstance = { ...instance, definition: firstDefinition, gems: [gem, null] };
+    const second: EquipmentInstance = { ...instance, definition: secondDefinition };
+    const stats = getLoadoutStats([first, second], { all_stats: { flat: 1, percent: 0 } });
+
+    expect(stats.strength).toEqual({ flat: 12, percent: 0 });
+    expect(stats.agility).toEqual({ flat: 1, percent: 0 });
+    expect(stats.damage_bonus?.flat).toBe(0);
+    expect(stats.damage_bonus?.percent).toBeCloseTo(0.3);
+    expect(stats.all_stats).toBeUndefined();
   });
 });
