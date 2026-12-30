@@ -2,19 +2,22 @@
 
 ## Principe
 
-La PR **#19** est le socle commun : elle définit les types partagés, les calculs transverses et les contenus de base. La PR **#16**, empilée sur #19, porte les modifications d’équipement sans redéfinir les données ni les statistiques.
+`main` est la branche stable qui contient le socle, les formules de combat, les modifications d’équipement, le stockage et les labels d’armure. Chaque nouvelle fonctionnalité utilise **une branche directe de `main`**, avec une PR qui cible `main`. Les branches ne sont pas empilées.
 
-Une **issue** suit un système, un **module** isole son domaine et une **PR** livre un incrément cohérent avec ses tests. Il n’est pas nécessaire de créer une PR permanente pour chaque type d’amélioration.
+Une issue suit un système, un module isole son domaine et une PR livre un incrément cohérent avec ses tests. Une PR n’est ouverte que lorsque des commits sont prêts à être relus et testés.
 
-## Structure cible
+## Structure
 
 ```text
 src/
+├── armor/
+│   └── labels.ts
 ├── data/
 │   ├── weapons.ts
 │   ├── armors.ts
 │   ├── gems.ts
 │   ├── enchantments.ts
+│   ├── storages.ts
 │   └── index.ts
 ├── domain/
 │   ├── combat/
@@ -32,39 +35,52 @@ src/
 └── ui/
 ```
 
-- `data` contient les définitions, séparées des calculs et des mutations.
-- `domain/shared` contient les types et règles transverses, sans Three.js ni DOM.
-- `domain/combat` contient les formules pures de dégâts, critique, mitigation, PV et bonus d’Esprit.
-- `domain/equipment` contient les modifications d’équipement de #16 : gemmes et enchantements.
-- `domain/storage` contient les contenants spécialisés de #18.
-- `game` orchestrera les runs et `ui` affichera leur état.
+| Module | Responsabilité |
+|---|---|
+| `domain/shared` | Types, bonus `flat`/`percent`, calcul des stats, registre et instances d’équipement |
+| `domain/combat` | Formules pures de dégâts, critique, mitigation, PV et Esprit |
+| `domain/weapons` | Recherche et calcul des armes |
+| `domain/armors` | Emplacements canoniques et valeur d’armure |
+| `domain/equipment` | Sertissage, retrait des gemmes, enchantements et stocks |
+| `domain/storage` | Contenants spécialisés et capacité en emplacements |
+| `armor` | Labels français optionnels des emplacements |
+| `game` | Orchestration future des runs |
+| `ui` | Interfaces futures, séparées du moteur |
 
-Les identifiants techniques des nouveaux contenus sont stables et en anglais. Les noms affichés et les descriptions restent en français.
+Les modules métier sont en TypeScript pur, sans Three.js ni DOM. Les identifiants techniques sont stables et en anglais ; les noms affichés et descriptions restent en français.
 
 ## Modèle commun
 
 `src/domain/shared/types.ts` définit :
 
 - les équipements, gemmes et enchantements ;
-- les bonus avec une valeur et une unité `flat` ou `percent` ;
+- les bonus avec une unité `flat` ou `percent` ;
 - les effets spéciaux distincts des stats ;
 - les raretés, couleurs et catégories de stockage ;
-- les métadonnées de prix, de coût de déblocage et d’étage minimum ;
-- la taille de stockage entière de chaque contenu.
+- les métadonnées de prix, déblocage, étage minimum et `storageSize` ;
+- `DamageType` (`melee`, `ranged`, `magic`) et `WeaponDefinition` avec `baseDamage` obligatoire.
 
-`CORE_STAT_IDS` est la référence pour les nouveaux contenus. `LEGACY_STAT_IDS` est réservé à la migration des anciennes PR, dont `attack_power` qui n’est plus utilisé dans les 80 contenus.
+`CORE_STAT_IDS` est la référence pour les nouveaux contenus. `LEGACY_STAT_IDS` est réservé aux migrations, dont `attack_power` qui n’est plus utilisé dans les contenus ou les calculs.
 
-`DAMAGE_TYPES` définit `melee`, `ranged` et `magic`. `WeaponDefinition` impose `baseDamage` et `damageType` aux armes, validés par le registre. Les bonus génériques utilisent `damage_bonus` ; les bonus spécifiques utilisent `melee_damage`, `ranged_damage` et `spell_power`.
+Les bonus génériques utilisent `damage_bonus`. Les bonus spécifiques utilisent `melee_damage`, `ranged_damage` et `spell_power`. `getEffectiveStat` applique les pourcentages au score plat.
 
-`src/domain/shared/equipment.ts` définit une `EquipmentInstance` immuable : définition, gemmes serties et enchantement. Le calcul des stats est centralisé dans ce module ; #16 lui ajoute les opérations de sertissage, de retrait et d’enchantement.
+`src/domain/shared/registry.ts` valide les identifiants uniques, les sockets, les `baseDamage`/`damageType` des armes et la `storageSize` entière positive de chaque contenu.
 
-`src/domain/shared/registry.ts` impose des identifiants non vides et uniques, des sockets valides, les `baseDamage`/`damageType` des armes et une `storageSize` entière positive pour chaque contenu.
+## Combat
 
-`src/domain/shared/stats.ts` calcule aussi le profil d’attaques de `haste_rating`. La Hâte effective applique les bonus `percent` au score `flat`, puis les paliers 20 / 50 / 100 / 200 accordent chacun une attaque bonus par round, plafonnée à +4. `getHasteAttackProfile` expose également le prochain palier pour l’interface.
+`src/domain/combat/combat.ts` centralise les formules avec `DEFAULT_COMBAT_COEFFICIENTS` remplaçable :
 
-`src/domain/combat/combat.ts` regroupe les formules configurables de dégâts, critique, mitigation, PV et Esprit. Les coefficients par défaut sont centralisés dans `DEFAULT_COMBAT_COEFFICIENTS` : 0,5 dégât par point de stat principale, 100 PV de base + 20 par Endurance avec plafond à 10 000, et constante de mitigation K = 100. Le calcul des dégâts moyens par round réutilise le profil de Hâte, sans progression naturelle.
+- 0,5 dégât par point de Force en mêlée, d’Agilité à distance et d’Intelligence en magie ;
+- critique basée sur l’Agilité et le multiplicateur basé sur la Force ;
+- `min(10 000, 100 + Endurance effective × 20)` PV ;
+- régénération, soins et boucliers augmentés par l’Esprit ;
+- mitigation `défense / (défense + K)`, avec `K = 100` et pénétration soustraite avant calcul.
 
-## Contenus centralisés dans #19
+`calculateDamage` expose les dégâts bruts, la critique moyenne et les dégâts moyens par round. **Aucune progression naturelle n’est appliquée** : seuls l’équipement et l’optimisation modifient les valeurs.
+
+`getHasteAttackProfile` calcule la Hâte effective avec `score plat × (1 + bonus %)`. Les paliers **20 / 50 / 100 / 200** accordent chacun une attaque bonus par round, avec un maximum de **+4 attaques**.
+
+## Contenus
 
 | Domaine | Quantité | Emplacement |
 |---|---:|---|
@@ -73,18 +89,23 @@ Les identifiants techniques des nouveaux contenus sont stables et en anglais. Le
 | Gemmes | 20 | `src/data/gems.ts` |
 | Enchantements | 20 | `src/data/enchantments.ts` |
 
-Le registre `CONTENT_REGISTRY` contient **80 identifiants uniques**. Les 20 armures couvrent 10 emplacements avec deux variantes chacun. Les dix anciens exemples de #17 y sont déjà représentés : ils ne doivent pas être copiés une seconde fois.
+Le registre `CONTENT_REGISTRY` contient **80 identifiants uniques**. Les armes communes ont une `baseDamage` entre 1 et 3. Les armures portent de l’armure et de l’Endurance. Les contenants de `src/data/storages.ts` sont exportés séparément et n’entrent pas dans ce registre.
 
-## Répartition des PR
+## Branches de travail
 
-| PR | Rôle retenu |
-|---|---|
-| **#1 — prototype jouable** | Prototype temporaire de test ; ne constitue pas le socle de données. |
-| **#2 — bases JSON** | Réserve temporaire de références WoW, à supprimer plus tard ; ne pas utiliser comme modèle runtime. |
-| **#15 — documentation** | Kanban et arbre technique de suivi. |
-| **#16 — modifications** | Sertissage, retrait, enchantement et stocks associés, en réutilisant les types et les contenus de #19. |
-| **#17 — emplacements** | Uniquement les 10 emplacements et leurs labels ; aucun exemple d’armure. |
-| **#18 — stockage** | Contenants spécialisés, à aligner sur `StorageCategory`. |
-| **#19 — socle** | Types partagés, combat configurable, paliers de Hâte, registre et 80 contenus rééquilibrés. |
+| Branche | Périmètre | Issues |
+|---|---|---|
+| `vibe/combat-0d0f92` | Rounds déterministes et journal | #6 |
+| `vibe/inventaire-0d0f92` | Interface et persistance de l’inventaire | #3 |
+| `vibe/equipement-0d0f92` | Interface d’équipement et effets en combat | #5, #7, #8 |
 
-La dépendance est à sens unique : **#16 utilise #19**, jamais l’inverse. Tant que #19 n’est pas fusionnée, #16 est empilée sur sa branche.
+Les branches de progression, talents et UI générale seront créées lorsque leur travail commencera. Les issues GitHub suivent les statuts fonctionnels ; `main` suit le code intégré.
+
+## Vérification
+
+```bash
+npm test
+npm run build
+```
+
+Les tests couvrent les formules, les paliers et plafonds, les modifications d’équipement, le stockage, les labels et les 80 contenus. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.
