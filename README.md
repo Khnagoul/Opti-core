@@ -21,3 +21,52 @@ npm run build
 ## Objectif du prototype
 
 Construire une boucle jouable complète : préparer son build, lancer un combat automatique, obtenir des récompenses selon le résultat, débloquer de nouvelles possibilités et repousser son record d’étage.
+
+## Architecture
+
+Le socle commun est défini dans `src/domain/shared` : types d’équipements, gemmes et enchantements, bonus `flat` ou `percent`, calcul des stats et registre avec identifiants uniques. Le dossier `src/data` contient **20 armes, 20 armures, 20 gemmes et 20 enchantements**, soit 80 définitions uniques.
+
+Les modifications d’équipement sont isolées dans `src/domain/equipment`, tandis que les emplacements d’armure et le stockage restent des modules séparés. La [structure du projet](docs/architecture.md) détaille ces responsabilités.
+
+## Combat et stats dérivées
+
+Le module pur `src/domain/combat/combat.ts` centralise les formules avec des coefficients remplaçables dans `DEFAULT_COMBAT_COEFFICIENTS` :
+
+- mêlée : `baseDamage + Force × 0,5` ; distance : `baseDamage + Agilité × 0,5` ; magie : `baseDamage + Intelligence × 0,5` ;
+- bonus génériques `damage_bonus` et bonus du type (`melee_damage`, `ranged_damage` ou `spell_power`) en valeur plate et en pourcentage ;
+- critique : 5 % de base, +0,5 % par Agilité et +0,1 % par point de `critical_strike_rating` ; multiplicateur de ×1,5, +1 % par Force ;
+- PV : `min(10 000, 100 + Endurance effective × 20)` ;
+- Esprit : +0,5 régénération par point, +1 % de soins et +1 % de bouclier par point, en plus de `mana_per_5_seconds` ;
+- mitigation : `défense / (défense + K)`, avec `K = 100` et pénétration soustraite avant le calcul.
+
+`calculateDamage` expose les dégâts bruts, la critique moyenne et les dégâts moyens par round en tenant compte des attaques accordées par la Hâte. `applyMitigation`, `calculateMaxHealth` et `calculateSpiritBonuses` sont des fonctions pures séparées. **Aucune progression naturelle n’est appliquée** : seuls les équipements et leurs optimisations modifient ces valeurs.
+
+Les 20 armes possèdent maintenant `baseDamage` et `damageType`. Les armures portent de l’armure et de l’Endurance, et les bonus des 80 contenus ont été migrés : `attack_power` est conservé uniquement comme ID legacy et n’est plus utilisé.
+
+## Hâte et attaques par round
+
+La stat `haste_rating` utilise une Hâte effective calculée avec `score plat × (1 + bonus %)`. Dans le combat au tour par tour, chaque palier franchi accorde une attaque supplémentaire par round :
+
+| Hâte effective | Attaques bonus | Total avec une attaque de base |
+|---:|---:|---:|
+| 0 à <20 | +0 | 1 |
+| 20 à <50 | +1 | 2 |
+| 50 à <100 | +2 | 3 |
+| 100 à <200 | +3 | 4 |
+| 200 ou plus | +4 | 5 |
+
+Le bonus est plafonné à **+4 attaques** à partir de 200. `getHasteAttackProfile` expose la Hâte effective, les attaques de base, bonus et totales, ainsi que le prochain palier pour l’interface.
+
+## Modifications d’équipement
+
+Le module pur `src/domain/equipment/modifications.ts` réutilise les `EquipmentInstance` et les contenus de `src/data`. Il permet de sertir ou retirer des gemmes sur les armes et armures, d’appliquer ou retirer un enchantement compatible et de gérer des stocks limités. Chaque opération retourne une nouvelle instance sans muter la précédente.
+
+Le calcul des bonus reste centralisé dans `src/domain/shared/equipment.ts`, y compris `all_stats` et les unités `flat` ou `percent`. Les effets spéciaux restent des définitions de contenu et ne sont pas encore appliqués au combat. L’interface graphique et l’inventaire général restent des modules séparés.
+
+## Stockage spécialisé
+
+Le module pur `src/domain/storage/storage.ts` réutilise `StorageCategory` et `STORAGE_CATEGORIES` depuis `src/domain/shared/types`. Les quatre contenants sont définis dans `src/data/storages.ts` et exportés par `src/data/index.ts`, sans entrer dans `ALL_CONTENT` ni `CONTENT_REGISTRY` : le **Râtelier d’armes**, le **Coffre d’armures**, la **Bibliothèque de parchemins** et le **Sac de gemmes**.
+
+Chaque contenant accepte uniquement sa catégorie et possède une capacité initiale de **10 emplacements**, modifiable dans les définitions. Chaque contenu possède une `storageSize` entière positive : les armes à une main occupent 2 emplacements, les armes à deux mains et à distance 3, les plastrons et jambières 3, les casques et épaulières 2, les autres armures 1, et les gemmes comme les enchantements 1 par défaut. `toStoredItem` convertit ces définitions en objets stockables.
+
+L’ajout consomme **taille × quantité** emplacements et le retrait les libère. Les fonctions refusent tout dépassement et toute taille invalide. Une gemme exceptionnelle peut ainsi occuper 2 emplacements, sans qu’aucune ne soit encore ajoutée aux contenus de base. L’interface et la persistance entre les étages restent à implémenter dans le suivi de l’issue #3.
