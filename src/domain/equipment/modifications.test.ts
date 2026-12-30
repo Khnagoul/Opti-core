@@ -47,8 +47,9 @@ describe('modifications des armes et armures', () => {
     expect(result.inventory[strengthGem.id]).toBe(0);
     expect(initial.gems[0]).toBeNull();
     expect(inventory[strengthGem.id]).toBe(1);
-    expect(getFlatStat(stats, 'strength')).toBe(6);
-    expect(getFlatStat(stats, 'attack_power')).toBe(8);
+    expect(getFlatStat(stats, 'strength')).toBe(10);
+    expect(getFlatStat(stats, 'stamina')).toBe(6);
+    expect(getFlatStat(stats, 'critical_strike_rating')).toBe(5);
   });
 
   it('cumule les gemmes et applique all_stats avec le calcul commun', () => {
@@ -60,9 +61,9 @@ describe('modifications des armes et armures', () => {
     });
     const stats = getEquipmentStats(second.equipment);
 
-    expect(getFlatStat(stats, 'strength')).toBe(8);
+    expect(getFlatStat(stats, 'strength')).toBe(12);
     expect(getFlatStat(stats, 'agility')).toBe(2);
-    expect(getFlatStat(stats, 'stamina')).toBe(6);
+    expect(getFlatStat(stats, 'stamina')).toBe(8);
     expect(getFlatStat(stats, 'intellect')).toBe(2);
     expect(getFlatStat(stats, 'spirit')).toBe(2);
     expect(stats.all_stats).toBeUndefined();
@@ -76,9 +77,9 @@ describe('modifications des armes et armures', () => {
     });
     const stats = getEquipmentStats(enchanted.equipment);
 
-    expect(getFlatStat(stats, 'armor')).toBe(6);
+    expect(getFlatStat(stats, 'armor')).toBe(20);
     expect(getFlatStat(stats, 'strength')).toBe(6);
-    expect(getFlatStat(stats, 'stamina')).toBe(4);
+    expect(getFlatStat(stats, 'stamina')).toBe(14);
     expect(enchanted.equipment.enchantment).toBe(armorEnchantment);
   });
 
@@ -112,7 +113,7 @@ describe('modifications des armes et armures', () => {
     expect(result.inventory[weaponEnchantment.id]).toBe(0);
     expect(initial.enchantment).toBeNull();
     expect(inventory[weaponEnchantment.id]).toBe(1);
-    expect(getFlatStat(getEquipmentStats(result.equipment), 'attack_power')).toBe(10);
+    expect(getFlatStat(getEquipmentStats(result.equipment), 'damage_bonus')).toBe(2);
   });
 
   it('conserve les bonus d’enchantement en pourcentage', () => {
@@ -122,7 +123,7 @@ describe('modifications des armes et armures', () => {
 
     expect(getEquipmentStats(result.equipment).haste_rating).toEqual({
       flat: 0,
-      percent: 0.08,
+      percent: 0.1,
     });
   });
 
