@@ -22,6 +22,9 @@ src/
 ├── domain/
 │   ├── combat/
 │   │   └── combat.ts
+│   ├── progression/
+│   │   ├── floors.ts
+│   │   └── floor-scenario.ts
 │   ├── shared/
 │   │   ├── types.ts
 │   │   ├── stats.ts
@@ -39,6 +42,7 @@ src/
 |---|---|
 | `domain/shared` | Types, bonus `flat`/`percent`, calcul des stats, registre et instances d’équipement |
 | `domain/combat` | Formules pures de dégâts, critique, mitigation, PV et Esprit |
+| `domain/progression` | Structure des étages, difficulté croissante et calibration des boss |
 | `domain/weapons` | Recherche et calcul des armes |
 | `domain/armors` | Emplacements canoniques et valeur d’armure |
 | `domain/equipment` | Sertissage, retrait des gemmes, enchantements et stocks |
@@ -80,6 +84,12 @@ Les bonus génériques utilisent `damage_bonus`. Les bonus spécifiques utilisen
 
 `getHasteAttackProfile` calcule la Hâte effective avec `score plat × (1 + bonus %)`. Les paliers **20 / 50 / 100 / 200** accordent chacun une attaque bonus par round, avec un maximum de **+4 attaques**.
 
+## Étages
+
+`domain/progression/floors.ts` est indépendant du moteur de rounds de #22 pour garder les branches non empilées. `createFloor` produit trois adversaires puis un boss à partir d’un build optimisé de référence. Les profils des combats ciblent 2/3/4 rounds et appliquent une croissance de profondeur de ×1,5. `descendFloor` vérifie que les PV et dégâts de chaque combat, ainsi que les PV, dégâts et DPS requis du boss, augmentent strictement.
+
+Le boss utilise `DEFAULT_FLOOR_BALANCE` : ratio DPS de référence/requis de **1,05**, limite de **10 rounds**, armure de **30** et objectif de **95 % des PV du joueur absorbés** avant sa mort. `getBossRequiredDps` expose `PV / roundLimit`. `evaluateBossCheck` calcule le DPS moyen après mitigation, les rounds nécessaires et les PV restants ; il exige à la fois le DPS et la survie. Les tests vérifient un échec des builds non optimisés et une réussite à environ 5 % de marge avec les builds de référence des étages 1 et 2. L’adaptateur vers le moteur, les récompenses et le record persistant restent séparés.
+
 ## Contenus
 
 | Domaine | Quantité | Emplacement |
@@ -96,10 +106,11 @@ Le registre `CONTENT_REGISTRY` contient **80 identifiants uniques**. Les armes c
 | Branche | Périmètre | Issues |
 |---|---|---|
 | `vibe/combat-0d0f92` | Rounds déterministes et journal | #6 |
+| `vibe/etages-0d0f92` | Structure 3 combats + boss et stat check | #11 |
 | `vibe/inventaire-0d0f92` | Interface et persistance de l’inventaire | #3 |
 | `vibe/equipement-0d0f92` | Interface d’équipement et effets en combat | #5, #7, #8 |
 
-Les branches de progression, talents et UI générale seront créées lorsque leur travail commencera. Les issues GitHub suivent les statuts fonctionnels ; `main` suit le code intégré.
+Les branches de talents et d’UI générale seront créées lorsque leur travail commencera. Les issues GitHub suivent les statuts fonctionnels ; `main` suit le code intégré.
 
 ## Vérification
 
@@ -108,4 +119,4 @@ npm test
 npm run build
 ```
 
-Les tests couvrent les formules, les paliers et plafonds, les modifications d’équipement, le stockage, les labels et les 80 contenus. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.
+Les **68 tests** de cette branche couvrent les formules, les paliers et plafonds, les modifications d’équipement, le stockage, les labels, les 80 contenus et la progression. Huit tests vérifient la structure 3 combats + boss, la difficulté croissante, le refus d’une descente trop facile et les stat checks chiffrés des étages 1 et 2. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.

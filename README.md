@@ -57,6 +57,14 @@ La stat `haste_rating` utilise une Hâte effective calculée avec `score plat ×
 
 Le bonus est plafonné à **+4 attaques** à partir de 200. `getHasteAttackProfile` expose la Hâte effective, les attaques de base, bonus et totales, ainsi que le prochain palier pour l’interface.
 
+## Étages et stat check du boss
+
+`src/domain/progression/floors.ts` définit un étage comme **3 combats suivis d’un boss**. Les trois combats ont des cibles de 2, 3 puis 4 rounds, avec des PV, dégâts et armures strictement croissants. La profondeur applique une croissance de ×1,5 aux trois combats normaux. `descendFloor` refuse de générer l’étage suivant si le build de référence ne rend pas chaque combat et le boss strictement plus difficiles.
+
+Le boss est calibré à partir d’un build optimisé de référence : sa limite est de 10 rounds, son DPS requis est `PV / 10`, et le DPS moyen du build après mitigation doit lui laisser environ **5 % de marge**. La calibration vise également **5 % de PV restants** après les attaques moyennes du boss. `evaluateBossCheck` expose le DPS possible, le DPS requis, leur ratio, les rounds nécessaires, les PV restants et les validations de DPS et de survie.
+
+Sur l’étage 1 test, le boss a **77 PV** et exige **7,7 DPS** : le build optimisé atteint **7,998 DPS** (+3,9 % arrondi) et termine avec **33 PV sur 660**. Les builds de base et insuffisamment optimisés échouent. À l’étage 2, le boss exige **12,1 DPS** : le nouveau build optimisé passe de justesse avec **88 PV sur 1 760**, tandis que le build de l’étage 1 échoue. Ces calculs utilisent les dégâts moyens, critiques et Hâte incluses ; le branchement au moteur de #22, les récompenses et la persistance du record restent à implémenter.
+
 ## Modifications d’équipement
 
 Le module pur `src/domain/equipment/modifications.ts` réutilise les `EquipmentInstance` et les contenus de `src/data`. Il permet de sertir ou retirer des gemmes sur les armes et armures, d’appliquer ou retirer un enchantement compatible et de gérer des stocks limités. Chaque opération retourne une nouvelle instance sans muter la précédente.

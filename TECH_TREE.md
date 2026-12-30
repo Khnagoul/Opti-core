@@ -40,9 +40,9 @@ flowchart TB
 | Équipement | Instances, gemmes et enchantements | Interface d’équipement et effets spéciaux en combat | #5, #7, #8 — branche `vibe/equipement-0d0f92` |
 | Comparaison | Stats et calculs de base | Comparateur de builds et bonus d’ensemble | #12 |
 | Talents et sorts | Emplacements de contenu à définir | Arbre de talents, sorts actifs et synergies | #9 |
-| Progression | Aucune boucle de récompenses pour le moment | Loot, étages, économie et méta-progression | #10, #11 |
+| Progression | Aucune boucle de récompenses dans `main` | Structure 3 combats + boss et stat check sur branche ; intégration moteur, loot et record restant | #10, #11 — branche `vibe/etages-0d0f92` |
 | Interface | Modules métier séparés de l’UI | Écran de préparation du build | #14 |
-| Tests | Vitest et 60 tests sur le socle intégré | Étendre la couverture et réévaluer le périmètre initial | #13 |
+| Tests | Vitest et 60 tests dans `main` | 68 tests sur la branche #11 ; étendre la couverture et réévaluer le périmètre initial | #13 |
 
 ### Idées futures sans issue dédiée
 
@@ -57,34 +57,38 @@ flowchart TB
 flowchart LR
     M["main<br/>branche stable"]
     C["vibe/combat-0d0f92<br/>rounds — #6"]
+    F["vibe/etages-0d0f92<br/>étages et boss — #11"]
     I["vibe/inventaire-0d0f92<br/>UI et persistance — #3"]
     E["vibe/equipement-0d0f92<br/>UI et effets — #5/#7/#8"]
 
     M --> C
+    M --> F
     M --> I
     M --> E
     C --> M
+    F --> M
     I --> M
     E --> M
 
     classDef stable fill:#1d76db,stroke:#333,stroke-width:2px,color:#fff
     classDef todo fill:#0e8a16,stroke:#333,stroke-width:2px,color:#fff
     class M stable
-    class C,I,E todo
+    class C,F,I,E todo
 ```
 
 - Chaque branche part directement de `main` et sa PR cible `main`.
 - **Aucune branche empilée** : une fonctionnalité ne dépend pas de la branche d’une autre fonctionnalité.
-- Les branches de progression, talents et UI générale seront créées lorsque leur travail commencera.
+- Les branches de talents et d’UI générale seront créées lorsque leur travail commencera.
 - Les issues GitHub restent la source de vérité pour les statuts ; `main` est la source de vérité pour le code intégré.
 
 ## Ordre de construction recommandé
 
 1. **#6 — rounds de combat** avec les formules déjà disponibles.
-2. **#3 et #5** — inventaire persistant et interface d’équipement, une branche à la fois.
-3. **#10 → #11 → #14** — récompenses, étages puis écran de build.
-4. **#7/#8 → #9 → #12** — finaliser les effets, talents et comparaison.
-5. **#13** en continu — étendre les tests et réévaluer son label initial maintenant que Vitest existe.
+2. **#11 — valider la structure 3 combats + boss**, puis la brancher au moteur après #6.
+3. **#3 et #5** — inventaire persistant et interface d’équipement, une branche à la fois.
+4. **#10 → #14** — récompenses puis écran de build ; record persistant dans #11.
+5. **#7/#8 → #9 → #12** — finaliser les effets, talents et comparaison.
+6. **#13** en continu — étendre les tests et réévaluer son label initial maintenant que Vitest existe.
 
 ## Lecture des statuts
 
