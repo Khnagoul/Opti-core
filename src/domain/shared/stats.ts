@@ -63,13 +63,17 @@ export function getFlatStat(stats: StatValues, stat: StatId): number {
   return stats[stat]?.flat ?? 0;
 }
 
+export function getEffectiveStat(stats: StatValues, stat: StatId): number {
+  const value = stats[stat] ?? { flat: 0, percent: 0 };
+  return value.flat * (1 + value.percent);
+}
+
 export function getHasteAttackProfile(stats: StatValues, baseAttacks = 1): HasteAttackProfile {
   if (!Number.isInteger(baseAttacks) || baseAttacks < 1) {
     throw new Error('Le nombre d’attaques de base doit être un entier positif');
   }
 
-  const haste = stats.haste_rating ?? { flat: 0, percent: 0 };
-  const effectiveHaste = haste.flat * (1 + haste.percent);
+  const effectiveHaste = getEffectiveStat(stats, 'haste_rating');
   if (!Number.isFinite(effectiveHaste) || effectiveHaste < 0) {
     throw new Error('Score de hâte invalide');
   }
