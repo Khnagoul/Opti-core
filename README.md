@@ -26,7 +26,7 @@ Construire une boucle jouable complète : préparer son build, lancer un combat 
 
 Le socle commun est défini dans `src/domain/shared` : types d’équipements, gemmes et enchantements, bonus `flat` ou `percent`, calcul des stats et registre avec identifiants uniques. Le dossier `src/data` contient **20 armes, 20 armures, 20 gemmes et 20 enchantements**, soit 80 définitions uniques.
 
-La PR #16, empilée sur ce socle, portera les modifications d’équipement ; la PR #17 ne conserve que les emplacements d’armure et la PR #18 le stockage. La [structure et la répartition des PR](docs/architecture.md) détaillent ces responsabilités.
+Les modifications d’équipement sont isolées dans `src/domain/equipment`, tandis que les emplacements d’armure et le stockage restent des modules séparés. La [structure du projet](docs/architecture.md) détaille ces responsabilités.
 
 ## Combat et stats dérivées
 
@@ -56,3 +56,9 @@ La stat `haste_rating` utilise une Hâte effective calculée avec `score plat ×
 | 200 ou plus | +4 | 5 |
 
 Le bonus est plafonné à **+4 attaques** à partir de 200. `getHasteAttackProfile` expose la Hâte effective, les attaques de base, bonus et totales, ainsi que le prochain palier pour l’interface.
+
+## Modifications d’équipement
+
+Le module pur `src/domain/equipment/modifications.ts` réutilise les `EquipmentInstance` et les contenus de `src/data`. Il permet de sertir ou retirer des gemmes sur les armes et armures, d’appliquer ou retirer un enchantement compatible et de gérer des stocks limités. Chaque opération retourne une nouvelle instance sans muter la précédente.
+
+Le calcul des bonus reste centralisé dans `src/domain/shared/equipment.ts`, y compris `all_stats` et les unités `flat` ou `percent`. Les effets spéciaux restent des définitions de contenu et ne sont pas encore appliqués au combat. L’interface graphique et l’inventaire général restent des modules séparés.
