@@ -11,6 +11,8 @@ export interface CombatCoefficients {
   readonly critMultiplierPerStrength: number;
   readonly baseHealth: number;
   readonly healthPerStamina: number;
+  readonly highStaminaThreshold: number;
+  readonly highHealthPerStamina: number;
   readonly maxHealth: number;
   readonly regenerationPerSpirit: number;
   readonly healingMultiplierPerSpirit: number;
@@ -27,8 +29,10 @@ export const DEFAULT_COMBAT_COEFFICIENTS: CombatCoefficients = {
   maxCritChance: 1,
   baseCritMultiplier: 1.5,
   critMultiplierPerStrength: 0.01,
-  baseHealth: 100,
-  healthPerStamina: 20,
+  baseHealth: 30,
+  healthPerStamina: 5,
+  highStaminaThreshold: 100,
+  highHealthPerStamina: 20,
   maxHealth: 10000,
   regenerationPerSpirit: 0.5,
   healingMultiplierPerSpirit: 0.01,
@@ -171,7 +175,14 @@ export function calculateMaxHealth(
 ): number {
   const stamina = getEffectiveStat(stats, 'stamina');
   assertNonNegative(stamina, 'PV maximum invalides');
-  const health = coefficients.baseHealth + stamina * coefficients.healthPerStamina;
+  assertNonNegative(coefficients.healthPerStamina, 'Gain de PV par Endurance invalide');
+  assertNonNegative(coefficients.highStaminaThreshold, 'Seuil d’Endurance invalide');
+  assertNonNegative(coefficients.highHealthPerStamina, 'Gain de PV élevé invalide');
+  const lowStamina = Math.min(stamina, coefficients.highStaminaThreshold);
+  const highStamina = Math.max(0, stamina - coefficients.highStaminaThreshold);
+  const health = coefficients.baseHealth
+    + lowStamina * coefficients.healthPerStamina
+    + highStamina * coefficients.highHealthPerStamina;
   assertNonNegative(health, 'PV maximum invalides');
   assertNonNegative(coefficients.maxHealth, 'Plafond de PV invalide');
   return Math.min(coefficients.maxHealth, health);

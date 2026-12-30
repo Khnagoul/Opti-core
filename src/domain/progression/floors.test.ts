@@ -84,7 +84,7 @@ describe('stat check du boss', () => {
     expect(getEffectiveStat(snapshot.stats, 'strength')).toBe(14);
     expect(getEffectiveStat(snapshot.stats, 'stamina')).toBe(28);
     expect(getEffectiveStat(snapshot.stats, 'armor')).toBe(20);
-    expect(snapshot.maxHp).toBe(660);
+    expect(snapshot.maxHp).toBe(170);
     expect(damage.rawDamage).toBe(10);
     expect(damage.expectedRoundDamage).toBeCloseTo(10.3968);
   });
@@ -99,7 +99,7 @@ describe('stat check du boss', () => {
     expect(check.dpsRatio).toBeGreaterThan(1.03);
     expect(check.dpsRatio).toBeLessThan(1.06);
     expect(check.roundsToKill).toBe(10);
-    expect(check.remainingHp).toBeCloseTo(33);
+    expect(check.remainingHp).toBeCloseTo(8.5);
     expect(check.passesDps).toBe(true);
     expect(check.passesSurvival).toBe(true);
     expect(check.passes).toBe(true);
@@ -128,7 +128,7 @@ describe('stat check du boss', () => {
     const check = evaluateBossCheck(deeperBuild, secondFloor.boss);
     const previousBuildCheck = evaluateBossCheck(createOptimizedFloorBuild(), secondFloor.boss);
 
-    expect(deeperSnapshot.maxHp).toBe(1760);
+    expect(deeperSnapshot.maxHp).toBe(445);
     expect(getEffectiveStat(deeperSnapshot.stats, 'armor')).toBe(50);
     expect(getEffectiveStat(deeperSnapshot.stats, 'haste_rating')).toBe(24);
     expect(secondFloor.boss.maxHp).toBe(121);
@@ -136,7 +136,7 @@ describe('stat check du boss', () => {
     expect(check.dpsRatio).toBeGreaterThan(1.03);
     expect(check.dpsRatio).toBeLessThan(1.06);
     expect(check.roundsToKill).toBe(10);
-    expect(check.remainingHp).toBeCloseTo(88);
+    expect(check.remainingHp).toBeCloseTo(22.25);
     expect(check.passes).toBe(true);
     expect(previousBuildCheck.passes).toBe(false);
   });

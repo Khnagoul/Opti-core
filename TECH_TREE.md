@@ -42,7 +42,7 @@ flowchart TB
 | Talents et sorts | Emplacements de contenu à définir | Arbre de talents, sorts actifs et synergies | #9 |
 | Progression | Structure 3 combats + boss et stat check intégrés dans `main` | Intégration moteur, loot et record persistant | #10, #11 |
 | Interface | Modules métier séparés de l’UI | Écran de préparation du build | #14 |
-| Tests | Vitest et 68 tests dans `main` | Suite combinée sur la branche de #6 ; étendre la couverture et réévaluer le périmètre initial | #13 |
+| Tests | Vitest et 68 tests dans `main` | 84 tests sur la branche de #6 ; étendre la couverture et réévaluer le périmètre initial | #13 |
 
 ### Idées futures sans issue dédiée
 

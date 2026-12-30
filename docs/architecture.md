@@ -78,7 +78,7 @@ Les bonus génériques utilisent `damage_bonus`. Les bonus spécifiques utilisen
 
 - 0,5 dégât par point de Force en mêlée, d’Agilité à distance et d’Intelligence en magie ;
 - critique basée sur l’Agilité et le multiplicateur basé sur la Force ;
-- `min(10 000, 100 + Endurance effective × 20)` PV ;
+- `min(10 000, 30 + min(Endurance, 100) × 5 + max(0, Endurance - 100) × 20)` PV ;
 - régénération, soins et boucliers augmentés par l’Esprit ;
 - mitigation `défense / (défense + K)`, avec `K = 100` et pénétration soustraite avant calcul.
 
@@ -127,4 +127,4 @@ npm run build
 
 Le workflow `.github/workflows/ci.yml` reproduit ces validations avec Node.js 22 sur chaque PR vers `main` et sur chaque push dans `main`, après `npm ci`.
 
-Les tests couvrent les formules, les paliers et plafonds, l’agrégation des stats, les modifications d’équipement, le stockage, les labels, les 80 contenus, le moteur de rounds et la progression. Les scénarios vérifient les ennemis à 0 PV, la conservation des PV du joueur, les critiques reproductibles, l’arrêt sur défaite, la difficulté croissante et les stat checks des boss. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.
+Les **84 tests** couvrent les formules, les paliers et plafonds, l’agrégation des stats, les modifications d’équipement, le stockage, les labels, les 80 contenus, le moteur de rounds et la progression. Les scénarios vérifient les ennemis à 0 PV, la conservation des PV du joueur, les critiques reproductibles, l’arrêt sur défaite, la difficulté croissante et les stat checks des boss. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.

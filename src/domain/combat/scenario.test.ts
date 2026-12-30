@@ -17,7 +17,7 @@ describe('scénario de combat de référence', () => {
 
     expect(getFlatStat(player.stats, 'strength')).toBe(8);
     expect(getFlatStat(player.stats, 'stamina')).toBe(6);
-    expect(player.maxHp).toBe(220);
+    expect(player.maxHp).toBe(60);
     expect(damage.rawDamage).toBe(5);
     expect(damage.critChance).toBe(0.05);
     expect(damage.critMultiplier).toBeCloseTo(1.58);
@@ -41,10 +41,10 @@ describe('scénario de combat de référence', () => {
     expect(result.status).toBe('victory');
     expect(result.combats).toHaveLength(3);
     expect(result.combats.map((combat) => combat.rounds)).toEqual([3, 4, 5]);
-    expect(result.combats.map((combat) => combat.player.hp)).toEqual([216, 207, 191]);
+    expect(result.combats.map((combat) => combat.player.hp)).toEqual([56, 47, 31]);
     expect(result.combats.map((combat) => combat.enemy.hp)).toEqual([0, 0, 0]);
-    expect(result.player.hp).toBe(191);
-    expect(220 - result.player.hp).toBe(29);
+    expect(result.player.hp).toBe(31);
+    expect(60 - result.player.hp).toBe(29);
     expect(result.events.every((event) => event.defenderHp >= 0)).toBe(true);
   });
 
@@ -71,8 +71,8 @@ describe('scénario de combat de référence', () => {
     });
 
     expect(result.status).toBe('victory');
-    expect(result.combats.map((combat) => combat.player.hp)).toEqual([216, 211, 204]);
-    expect(result.player.hp).toBe(204);
+    expect(result.combats.map((combat) => combat.player.hp)).toEqual([56, 51, 44]);
+    expect(result.player.hp).toBe(44);
     expect(result.player.hp).toBeLessThanOrEqual(result.player.maxHp);
   });
 

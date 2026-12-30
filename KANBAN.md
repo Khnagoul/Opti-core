@@ -59,7 +59,7 @@ Les branches de talents et d’UI générale seront créées lorsque leur travai
 
 - **#3** : le domaine du stockage et `storageSize` sont dans `main` ; l’interface et la persistance restent à faire.
 - **#4** : les formules configurables sont dans `main` ; leur intégration au moteur est en revue dans #6 et l’équilibrage reste à faire.
-- **#6** : le moteur de trois combats, les événements et trois ennemis calibrés sont implémentés sur `vibe/combat-0d0f92` ; l’interface, les récompenses et les effets spéciaux restent à faire.
+- **#6** : le moteur de trois combats, les événements et trois ennemis calibrés sont implémentés sur `vibe/combat-0d0f92` avec 84 tests au total ; l’interface, les récompenses et les effets spéciaux restent à faire.
 - **#11** : la structure 3 combats + boss et les stat checks sont intégrés dans `main` ; l’intégration au moteur, les récompenses et le record persistant restent à faire.
 - **#7/#8** : les contenus et modifications de base sont dans `main` ; les interfaces et effets en combat restent à faire.
 - **#13** : Vitest et les tests existent déjà dans `main` ; le label et le périmètre initial sont à réévaluer.

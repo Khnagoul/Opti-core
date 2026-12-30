@@ -146,8 +146,8 @@ describe('moteur de combat au tour par tour', () => {
     expect(getFlatStat(combatant.stats, 'stamina')).toBe(14);
     expect(getFlatStat(combatant.stats, 'armor')).toBe(20);
     expect(getFlatStat(combatant.stats, 'damage_bonus')).toBe(2);
-    expect(combatant.maxHp).toBe(380);
-    expect(combatant.hp).toBe(380);
+    expect(combatant.maxHp).toBe(100);
+    expect(combatant.hp).toBe(100);
   });
 
   it('valide les armes, les PV initiaux et les ennemis', () => {

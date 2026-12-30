@@ -90,19 +90,25 @@ describe('formules de combat configurables', () => {
   });
 
   it('calcule les PV avec l’Endurance effective et le plafond de 10 000', () => {
-    expect(calculateMaxHealth(stats())).toBe(100);
+    expect(calculateMaxHealth(stats())).toBe(30);
     expect(calculateMaxHealth(stats(
       { stat: 'stamina', value: 5, unit: 'flat' },
-    ))).toBe(200);
+    ))).toBe(55);
     expect(calculateMaxHealth(stats(
       { stat: 'stamina', value: 50, unit: 'flat' },
       { stat: 'stamina', value: 1, unit: 'percent' },
-    ))).toBe(2100);
+    ))).toBe(530);
     expect(calculateMaxHealth(stats(
       { stat: 'stamina', value: 495, unit: 'flat' },
-    ))).toBe(10000);
+    ))).toBe(8430);
     expect(calculateMaxHealth(stats(
       { stat: 'stamina', value: 1000, unit: 'flat' },
+    ))).toBe(10000);
+    expect(calculateMaxHealth(stats(
+      { stat: 'stamina', value: 101, unit: 'flat' },
+    ))).toBe(550);
+    expect(calculateMaxHealth(stats(
+      { stat: 'stamina', value: 2000, unit: 'flat' },
     ))).toBe(10000);
   });
 
