@@ -1,5 +1,6 @@
-import { calculateStats, getFlatStat, type StatValues } from '../shared/stats';
-import type { EquipmentDefinition } from '../shared/types';
+import { calculateDamage, type DamageBreakdown } from '../combat/combat';
+import { calculateStats, type StatValues } from '../shared/stats';
+import type { EquipmentDefinition, WeaponDefinition } from '../shared/types';
 
 export function getWeaponsBySlot(
   definitions: readonly EquipmentDefinition[],
@@ -15,7 +16,9 @@ export function getWeaponStats(definition: EquipmentDefinition): StatValues {
   return calculateStats(definition.baseStats);
 }
 
-export function getWeaponAttack(definition: EquipmentDefinition): number {
-  const stats = getWeaponStats(definition);
-  return getFlatStat(stats, 'attack_power') + getFlatStat(stats, 'melee_damage');
+export function getWeaponDamage(
+  definition: WeaponDefinition,
+  stats: StatValues,
+): DamageBreakdown {
+  return calculateDamage(definition.baseDamage, definition.damageType, stats);
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createContentRegistry, getContentDefinition } from './registry';
-import type { EquipmentDefinition, GemDefinition } from './types';
+import type { EquipmentDefinition, GemDefinition, WeaponDefinition } from './types';
 
 const metadata = {
   description: 'Contenu de test',
@@ -23,7 +23,7 @@ function makeGem(id: string): GemDefinition {
   };
 }
 
-function makeEquipment(id: string, socketCount = 1): EquipmentDefinition {
+function makeEquipment(id: string, socketCount = 1): WeaponDefinition {
   return {
     id,
     kind: 'equipment',
@@ -31,7 +31,9 @@ function makeEquipment(id: string, socketCount = 1): EquipmentDefinition {
     ...metadata,
     category: 'weapon',
     slot: 'main_hand',
-    baseStats: [{ stat: 'attack_power', value: 5, unit: 'flat' }],
+    baseDamage: 10,
+    damageType: 'melee',
+    baseStats: [{ stat: 'damage_bonus', value: 5, unit: 'flat' }],
     socketCount,
     effects: [],
   };
@@ -58,6 +60,14 @@ describe('registre de contenu partagé', () => {
 
     expect(() => getContentDefinition(registry, 'missing')).toThrow(/inconnu/);
     expect(() => createContentRegistry([makeEquipment('sword', -1)])).toThrow(/sockets invalide/);
+  });
+
+  it('refuse les armes sans dégâts de base ou type de dégât valides', () => {
+    const invalidDamage: EquipmentDefinition = { ...makeEquipment('sword'), baseDamage: 0 };
+    const invalidType: EquipmentDefinition = { ...makeEquipment('sword'), damageType: undefined };
+
+    expect(() => createContentRegistry([invalidDamage])).toThrow(/Dégât de base invalide/);
+    expect(() => createContentRegistry([invalidType])).toThrow(/Type de dégât invalide/);
   });
 
   it('refuse les tailles de stockage invalides', () => {

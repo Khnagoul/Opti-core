@@ -1,4 +1,4 @@
-import type { ContentDefinition } from './types';
+import { DAMAGE_TYPES, type ContentDefinition } from './types';
 
 export type ContentRegistry = ReadonlyMap<string, ContentDefinition>;
 
@@ -16,6 +16,15 @@ export function createContentRegistry(definitions: readonly ContentDefinition[])
 
     if (definition.kind === 'equipment' && (!Number.isInteger(definition.socketCount) || definition.socketCount < 0)) {
       throw new Error(`Nombre de sockets invalide pour : ${definition.id}`);
+    }
+
+    if (definition.kind === 'equipment' && definition.category === 'weapon') {
+      if (definition.baseDamage === undefined || !Number.isFinite(definition.baseDamage) || definition.baseDamage <= 0) {
+        throw new Error(`Dégât de base invalide pour : ${definition.id}`);
+      }
+      if (!definition.damageType || !DAMAGE_TYPES.includes(definition.damageType)) {
+        throw new Error(`Type de dégât invalide pour : ${definition.id}`);
+      }
     }
 
     if (!Number.isInteger(definition.storageSize) || definition.storageSize <= 0) {
