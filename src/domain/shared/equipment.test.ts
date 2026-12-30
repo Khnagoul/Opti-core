@@ -9,6 +9,7 @@ const metadata = {
   price: 1,
   unlockCost: 0,
   minFloor: 0,
+  storageSize: 1,
 } as const;
 
 const equipment: WeaponDefinition = {

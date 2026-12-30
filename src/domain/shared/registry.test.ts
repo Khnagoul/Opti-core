@@ -8,6 +8,7 @@ const metadata = {
   price: 1,
   unlockCost: 0,
   minFloor: 0,
+  storageSize: 1,
 } as const;
 
 function makeGem(id: string): GemDefinition {
@@ -67,5 +68,10 @@ describe('registre de contenu partagé', () => {
 
     expect(() => createContentRegistry([invalidDamage])).toThrow(/Dégât de base invalide/);
     expect(() => createContentRegistry([invalidType])).toThrow(/Type de dégât invalide/);
+  });
+
+  it('refuse les tailles de stockage invalides', () => {
+    expect(() => createContentRegistry([{ ...makeGem('ruby'), storageSize: 0 }])).toThrow(/Taille de stockage invalide/);
+    expect(() => createContentRegistry([{ ...makeGem('ruby'), storageSize: 1.5 }])).toThrow(/Taille de stockage invalide/);
   });
 });

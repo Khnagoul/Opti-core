@@ -76,6 +76,7 @@ interface ContentBase {
   readonly price: number;
   readonly unlockCost: number;
   readonly minFloor: number;
+  readonly storageSize: number;
 }
 
 export interface EquipmentDefinition extends ContentBase {

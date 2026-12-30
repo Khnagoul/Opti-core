@@ -42,6 +42,8 @@ describe('sets de base unifiés', () => {
       expect(definition.price).toBeGreaterThanOrEqual(0);
       expect(definition.unlockCost).toBeGreaterThanOrEqual(0);
       expect(definition.minFloor).toBeGreaterThanOrEqual(0);
+      expect(Number.isInteger(definition.storageSize)).toBe(true);
+      expect(definition.storageSize).toBeGreaterThanOrEqual(1);
 
       if (definition.kind === 'equipment') {
         expect(Number.isInteger(definition.socketCount)).toBe(true);

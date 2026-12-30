@@ -11,6 +11,7 @@ function gem(
   bonuses: readonly StatBonus[],
   description: string,
   effects: readonly EffectDefinition[] = [],
+  storageSize = 1,
 ): GemDefinition {
   return {
     id,
@@ -21,6 +22,7 @@ function gem(
     price,
     unlockCost,
     minFloor,
+    storageSize,
     color,
     bonuses,
     effects,

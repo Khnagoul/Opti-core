@@ -49,7 +49,8 @@ Les identifiants techniques des nouveaux contenus sont stables et en anglais. Le
 - les bonus avec une valeur et une unité `flat` ou `percent` ;
 - les effets spéciaux distincts des stats ;
 - les raretés, couleurs et catégories de stockage ;
-- les métadonnées de prix, de coût de déblocage et d’étage minimum.
+- les métadonnées de prix, de coût de déblocage et d’étage minimum ;
+- la taille de stockage entière de chaque contenu.
 
 `CORE_STAT_IDS` est la référence pour les nouveaux contenus. `LEGACY_STAT_IDS` est réservé à la migration des anciennes PR, dont `attack_power` qui n’est plus utilisé dans les 80 contenus.
 
@@ -57,7 +58,7 @@ Les identifiants techniques des nouveaux contenus sont stables et en anglais. Le
 
 `src/domain/shared/equipment.ts` définit une `EquipmentInstance` immuable : définition, gemmes serties et enchantement. Le calcul des stats est centralisé dans ce module ; #16 lui ajoute les opérations de sertissage, de retrait et d’enchantement.
 
-`src/domain/shared/registry.ts` impose des identifiants non vides et uniques dans tout le contenu, ainsi qu’un nombre de sockets valide pour les équipements.
+`src/domain/shared/registry.ts` impose des identifiants non vides et uniques, des sockets valides, les `baseDamage`/`damageType` des armes et une `storageSize` entière positive pour chaque contenu.
 
 `src/domain/shared/stats.ts` calcule aussi le profil d’attaques de `haste_rating`. La Hâte effective applique les bonus `percent` au score `flat`, puis les paliers 20 / 50 / 100 / 200 accordent chacun une attaque bonus par round, plafonnée à +4. `getHasteAttackProfile` expose également le prochain palier pour l’interface.
 

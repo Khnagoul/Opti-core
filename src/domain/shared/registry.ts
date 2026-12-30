@@ -27,6 +27,10 @@ export function createContentRegistry(definitions: readonly ContentDefinition[])
       }
     }
 
+    if (!Number.isInteger(definition.storageSize) || definition.storageSize <= 0) {
+      throw new Error(`Taille de stockage invalide pour : ${definition.id}`);
+    }
+
     registry.set(definition.id, definition);
   }
 

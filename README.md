@@ -62,3 +62,11 @@ Le bonus est plafonné à **+4 attaques** à partir de 200. `getHasteAttackProfi
 Le module pur `src/domain/equipment/modifications.ts` réutilise les `EquipmentInstance` et les contenus de `src/data`. Il permet de sertir ou retirer des gemmes sur les armes et armures, d’appliquer ou retirer un enchantement compatible et de gérer des stocks limités. Chaque opération retourne une nouvelle instance sans muter la précédente.
 
 Le calcul des bonus reste centralisé dans `src/domain/shared/equipment.ts`, y compris `all_stats` et les unités `flat` ou `percent`. Les effets spéciaux restent des définitions de contenu et ne sont pas encore appliqués au combat. L’interface graphique et l’inventaire général restent des modules séparés.
+
+## Stockage spécialisé
+
+Le module pur `src/domain/storage/storage.ts` réutilise `StorageCategory` et `STORAGE_CATEGORIES` depuis `src/domain/shared/types`. Les quatre contenants sont définis dans `src/data/storages.ts` et exportés par `src/data/index.ts`, sans entrer dans `ALL_CONTENT` ni `CONTENT_REGISTRY` : le **Râtelier d’armes**, le **Coffre d’armures**, la **Bibliothèque de parchemins** et le **Sac de gemmes**.
+
+Chaque contenant accepte uniquement sa catégorie et possède une capacité initiale de **10 emplacements**, modifiable dans les définitions. Chaque contenu possède une `storageSize` entière positive : les armes à une main occupent 2 emplacements, les armes à deux mains et à distance 3, les plastrons et jambières 3, les casques et épaulières 2, les autres armures 1, et les gemmes comme les enchantements 1 par défaut. `toStoredItem` convertit ces définitions en objets stockables.
+
+L’ajout consomme **taille × quantité** emplacements et le retrait les libère. Les fonctions refusent tout dépassement et toute taille invalide. Une gemme exceptionnelle peut ainsi occuper 2 emplacements, sans qu’aucune ne soit encore ajoutée aux contenus de base. L’interface et la persistance entre les étages restent à implémenter dans le suivi de l’issue #3.
