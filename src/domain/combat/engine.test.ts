@@ -130,6 +130,20 @@ describe('moteur de combat au tour par tour', () => {
     )).toThrow('Combat non terminé après 1 rounds');
   });
 
+  it('peut transformer le dépassement de rounds en défaite structurée', () => {
+    const result = runCombat(
+      player({ baseDamage: 1 }),
+      enemy({ maxHp: 100, hp: 100, baseDamage: 1 }),
+      { random: () => 0.99, maxRounds: 1, onTimeout: 'defeat' },
+    );
+
+    expect(result.status).toBe('defeat');
+    expect(result.rounds).toBe(1);
+    expect(result.player.hp).toBe(99);
+    expect(result.enemy.hp).toBe(99);
+    expect(result.events).toHaveLength(2);
+  });
+
   it('intègre les stats de tout le build, gemmes et enchantements compris', () => {
     const base = createBaseTestBuild();
     const weapon = base.equipment[0];
