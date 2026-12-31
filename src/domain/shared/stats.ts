@@ -59,6 +59,22 @@ export function calculateStats(...sources: (readonly StatBonus[])[]): StatValues
   return applyAllStats(addStatBonuses(...sources));
 }
 
+export function mergeStatValues(...sources: readonly StatValues[]): StatValues {
+  const total: StatValues = {};
+
+  for (const source of sources) {
+    for (const [stat, value] of Object.entries(source) as [StatId, StatValue][]) {
+      const current = total[stat] ?? { flat: 0, percent: 0 };
+      total[stat] = {
+        flat: current.flat + value.flat,
+        percent: current.percent + value.percent,
+      };
+    }
+  }
+
+  return applyAllStats(total);
+}
+
 export function getFlatStat(stats: StatValues, stat: StatId): number {
   return stats[stat]?.flat ?? 0;
 }

@@ -37,7 +37,7 @@ Le module pur `src/domain/combat/combat.ts` centralise les formules avec des coe
 - mêlée : `baseDamage + Force × 0,5` ; distance : `baseDamage + Agilité × 0,5` ; magie : `baseDamage + Intelligence × 0,5` ;
 - bonus génériques `damage_bonus` et bonus du type (`melee_damage`, `ranged_damage` ou `spell_power`) en valeur plate et en pourcentage ;
 - critique : 5 % de base, +0,5 % par Agilité et +0,1 % par point de `critical_strike_rating` ; multiplicateur de ×1,5, +1 % par Force ;
-- PV : `min(10 000, 100 + Endurance effective × 20)` ;
+- PV : `min(10 000, 30 + min(Endurance, 100) × 5 + max(0, Endurance - 100) × 20)` ;
 - Esprit : +0,5 régénération par point, +1 % de soins et +1 % de bouclier par point, en plus de `mana_per_5_seconds` ;
 - mitigation : `défense / (défense + K)`, avec `K = 100` et pénétration soustraite avant le calcul.
 
@@ -59,13 +59,23 @@ La stat `haste_rating` utilise une Hâte effective calculée avec `score plat ×
 
 Le bonus est plafonné à **+4 attaques** à partir de 200. `getHasteAttackProfile` expose la Hâte effective, les attaques de base, bonus et totales, ainsi que le prochain palier pour l’interface.
 
+## Moteur de rounds et rencontres
+
+`src/domain/combat/engine.ts` résout les combats sans DOM ni Three.js. `createPlayerCombatant` additionne les stats de base, les équipements, les gemmes et les enchantements avec `getLoadoutStats`. La première arme du build fournit `baseDamage` et `damageType` ; tous les équipements contribuent à leurs stats. Des bonus externes, comme de futurs talents, peuvent être fournis dans `baseStats`.
+
+`runCombat` fait jouer le joueur en premier, applique les attaques de Hâte, les critiques et la mitigation, puis fait jouer l’ennemi si celui-ci est encore vivant. Chaque attaque arrondit ses dégâts mitigés avec `max(1, Math.round(dégâts))`. Le combat s’arrête immédiatement à **0 PV**, avec une limite de 100 rounds par défaut. Les états sont immuables et chaque attaque produit un événement ordonné contenant le round, le combat, l’attaque, les dégâts et les PV restants. Le générateur aléatoire est injectable pour reproduire les critiques.
+
+`runEncounter` accepte une **liste non vide d’adversaires, combattus un par un** : le suivant ne commence qu’après la mort du précédent, et un seul ennemi participe à chaque combat. Le scénario de référence en utilise trois, mais le moteur accepte aussi les rencontres plus courtes ou plus longues. Les PV du joueur sont conservés entre les combats, avec un soin optionnel plafonné aux PV maximum, et une défaite arrête immédiatement la rencontre.
+
+`src/domain/combat/scenario.ts` définit un build test avec `lame-rouillee` et une gemme `force-endurance` : 8 Force, 6 Endurance, **60 PV** et **5,145 dégâts moyens par round**. Les trois ennemis test ont ainsi **15, 19 et 23 PV**, calculés depuis ce DPS pour viser trois rounds. Sans critique, les arrondis produisent réellement **3, 4 et 5 rounds**, et le joueur passe de **60 à 56, 47 puis 31 PV**. Ces adversaires restent hors des 80 contenus du registre. Le journal est prêt pour une future interface, mais l’animation à l’écran et les effets spéciaux non statistiques ne sont pas encore implémentés.
+
 ## Étages et stat check du boss
 
-`src/domain/progression/floors.ts` définit un étage comme **3 combats suivis d’un boss**. Les trois combats ont des cibles de 2, 3 puis 4 rounds, avec des PV, dégâts et armures strictement croissants. La profondeur applique une croissance de ×1,5 aux trois combats normaux. `descendFloor` refuse de générer l’étage suivant si le build de référence ne rend pas chaque combat et le boss strictement plus difficiles.
+`src/domain/progression/floors.ts` définit un étage comme **3 combats suivis d’un boss par défaut**. `createFloor` accepte aussi des profils personnalisés avec un nombre variable de combats. Les profils par défaut ont des cibles de 2, 3 puis 4 rounds, avec des PV, dégâts et armures strictement croissants. La profondeur applique une croissance de ×1,5 aux combats normaux. `descendFloor` permet d’ajouter des combats, mais refuse d’en retirer ou de générer un étage dont les combats et le boss ne sont pas strictement plus difficiles. Un test couvre notamment un étage à **5 combats**.
 
 Le boss est calibré à partir d’un build optimisé de référence : sa limite est de 10 rounds, son DPS requis est `PV / 10`, et le DPS moyen du build après mitigation doit lui laisser environ **5 % de marge**. La calibration vise également **5 % de PV restants** après les attaques moyennes du boss. `evaluateBossCheck` expose le DPS possible, le DPS requis, leur ratio, les rounds nécessaires, les PV restants et les validations de DPS et de survie.
 
-Sur l’étage 1 test, le boss a **77 PV** et exige **7,7 DPS** : le build optimisé atteint **7,998 DPS** (+3,9 % arrondi) et termine avec **33 PV sur 660**. Les builds de base et insuffisamment optimisés échouent. À l’étage 2, le boss exige **12,1 DPS** : le nouveau build optimisé passe de justesse avec **88 PV sur 1 760**, tandis que le build de l’étage 1 échoue. Ces calculs utilisent les dégâts moyens, critiques et Hâte incluses ; le branchement au moteur de #22, les récompenses et la persistance du record restent à implémenter.
+Sur l’étage 1 test, le boss a **77 PV** et exige **7,7 DPS** : le build optimisé atteint **7,998 DPS** (+3,9 % arrondi) et termine avec **8,5 PV sur 170**. Les builds de base et insuffisamment optimisés échouent. À l’étage 2, le boss exige **12,1 DPS** : le nouveau build optimisé passe de justesse avec **22,25 PV sur 445**, tandis que le build de l’étage 1 échoue. Ces calculs utilisent les dégâts moyens, critiques et Hâte incluses ; l’intégration effective des étages dans le moteur, les récompenses et la persistance du record restent à implémenter.
 
 ## Modifications d’équipement
 

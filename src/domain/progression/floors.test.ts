@@ -14,8 +14,16 @@ import {
   descendFloor,
   evaluateBossCheck,
   FLOOR_COMBAT_COUNT,
+  FLOOR_COMBAT_PROFILES,
   getBossRequiredDps,
+  type FloorCombatProfile,
 } from './floors';
+
+const EXTENDED_FLOOR_COMBAT_PROFILES: readonly FloorCombatProfile[] = [
+  ...FLOOR_COMBAT_PROFILES,
+  { targetRounds: 5, armor: 30, damageRatio: 0.11 },
+  { targetRounds: 6, armor: 40, damageRatio: 0.14 },
+];
 
 describe('structure et progression des étages', () => {
   it('compose chaque étage de trois combats puis d’un boss', () => {
@@ -31,6 +39,28 @@ describe('structure et progression des étages', () => {
     ]);
     expect(floor.boss.id).toBe('etage-1-boss');
     expect(floor.boss.roundLimit).toBe(10);
+  });
+
+  it('accepte des profils personnalisés avec cinq combats', () => {
+    const floor = createFloor(
+      1,
+      createOptimizedFloorBuild(),
+      DEFAULT_FLOOR_BALANCE,
+      EXTENDED_FLOOR_COMBAT_PROFILES,
+    );
+
+    expect(floor.combats).toHaveLength(5);
+    expect(floor.combats.map((combat) => combat.id)).toEqual([
+      'etage-1-combat-1',
+      'etage-1-combat-2',
+      'etage-1-combat-3',
+      'etage-1-combat-4',
+      'etage-1-combat-5',
+    ]);
+    expect(floor.combats[3].maxHp).toBeGreaterThan(floor.combats[2].maxHp);
+    expect(floor.combats[4].maxHp).toBeGreaterThan(floor.combats[3].maxHp);
+    expect(floor.combats[3].baseDamage).toBeGreaterThan(floor.combats[2].baseDamage);
+    expect(floor.combats[4].baseDamage).toBeGreaterThan(floor.combats[3].baseDamage);
   });
 
   it('rend chaque combat plus dur que le précédent', () => {
@@ -64,6 +94,45 @@ describe('structure et progression des étages', () => {
     expect(() => descendFloor(firstFloor, createBaseFloorBuild())).toThrow(/plus difficile/);
   });
 
+  it('permet d’ajouter des combats en descendant mais pas d’en retirer', () => {
+    const firstFloor = createFloor(1, createOptimizedFloorBuild());
+    const deeperBuild = createDeeperOptimizedFloorBuild();
+    const extendedFloor = descendFloor(
+      firstFloor,
+      deeperBuild,
+      DEFAULT_FLOOR_BALANCE,
+      EXTENDED_FLOOR_COMBAT_PROFILES,
+    );
+
+    expect(extendedFloor.combats).toHaveLength(5);
+    for (let index = 0; index < extendedFloor.combats.length; index += 1) {
+      const previous = firstFloor.combats[Math.min(index, firstFloor.combats.length - 1)];
+      expect(extendedFloor.combats[index].maxHp).toBeGreaterThan(previous.maxHp);
+      expect(extendedFloor.combats[index].baseDamage).toBeGreaterThan(previous.baseDamage);
+    }
+
+    const strongerBuild = {
+      ...deeperBuild,
+      baseStats: [
+        ...(deeperBuild.baseStats ?? []),
+        { stat: 'strength', value: 100, unit: 'flat' },
+        { stat: 'stamina', value: 100, unit: 'flat' },
+      ] as const,
+    };
+    expect(descendFloor(
+      extendedFloor,
+      strongerBuild,
+      DEFAULT_FLOOR_BALANCE,
+      EXTENDED_FLOOR_COMBAT_PROFILES,
+    ).combats).toHaveLength(5);
+    expect(() => descendFloor(
+      extendedFloor,
+      strongerBuild,
+      DEFAULT_FLOOR_BALANCE,
+      FLOOR_COMBAT_PROFILES,
+    )).toThrow(/plus difficile/);
+  });
+
   it('valide la profondeur, le build et les coefficients de calibration', () => {
     const build = createOptimizedFloorBuild();
 
@@ -73,6 +142,10 @@ describe('structure et progression des étages', () => {
       ...DEFAULT_FLOOR_BALANCE,
       bossDpsRatio: 1,
     })).toThrow(/Marge de DPS/);
+    expect(() => createFloor(1, build, DEFAULT_FLOOR_BALANCE, [])).toThrow(/au moins 1 combat/);
+    expect(() => createFloor(1, build, DEFAULT_FLOOR_BALANCE, [
+      { targetRounds: 0, armor: 0, damageRatio: 0.03 },
+    ])).toThrow(/Profil de combat invalide/);
   });
 });
 
@@ -84,7 +157,7 @@ describe('stat check du boss', () => {
     expect(getEffectiveStat(snapshot.stats, 'strength')).toBe(14);
     expect(getEffectiveStat(snapshot.stats, 'stamina')).toBe(28);
     expect(getEffectiveStat(snapshot.stats, 'armor')).toBe(20);
-    expect(snapshot.maxHp).toBe(660);
+    expect(snapshot.maxHp).toBe(170);
     expect(damage.rawDamage).toBe(10);
     expect(damage.expectedRoundDamage).toBeCloseTo(10.3968);
   });
@@ -99,7 +172,7 @@ describe('stat check du boss', () => {
     expect(check.dpsRatio).toBeGreaterThan(1.03);
     expect(check.dpsRatio).toBeLessThan(1.06);
     expect(check.roundsToKill).toBe(10);
-    expect(check.remainingHp).toBeCloseTo(33);
+    expect(check.remainingHp).toBeCloseTo(8.5);
     expect(check.passesDps).toBe(true);
     expect(check.passesSurvival).toBe(true);
     expect(check.passes).toBe(true);
@@ -128,7 +201,7 @@ describe('stat check du boss', () => {
     const check = evaluateBossCheck(deeperBuild, secondFloor.boss);
     const previousBuildCheck = evaluateBossCheck(createOptimizedFloorBuild(), secondFloor.boss);
 
-    expect(deeperSnapshot.maxHp).toBe(1760);
+    expect(deeperSnapshot.maxHp).toBe(445);
     expect(getEffectiveStat(deeperSnapshot.stats, 'armor')).toBe(50);
     expect(getEffectiveStat(deeperSnapshot.stats, 'haste_rating')).toBe(24);
     expect(secondFloor.boss.maxHp).toBe(121);
@@ -136,7 +209,7 @@ describe('stat check du boss', () => {
     expect(check.dpsRatio).toBeGreaterThan(1.03);
     expect(check.dpsRatio).toBeLessThan(1.06);
     expect(check.roundsToKill).toBe(10);
-    expect(check.remainingHp).toBeCloseTo(88);
+    expect(check.remainingHp).toBeCloseTo(22.25);
     expect(check.passes).toBe(true);
     expect(previousBuildCheck.passes).toBe(false);
   });
