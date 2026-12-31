@@ -81,7 +81,13 @@ Sur l’étage 1 test, le boss a **77 PV** et exige **7,7 DPS** : le build optim
 
 `src/domain/progression/run-floor.ts` réutilise le snapshot complet du build et enchaîne `floor.combats`, puis `floor.boss`, via `runCombat`. Il conserve les PV du joueur, applique les soins optionnels entre les combats, arrête la séquence sur défaite et transforme le dépassement du `roundLimit` du boss en défaite structurée. `FloorRunResult` expose la profondeur, le statut, les combats, l’état final du joueur et tous les événements.
 
-Contrairement à `evaluateBossCheck`, `runFloor` conserve l’attrition des combats précédents : l’équilibrage d’un étage complet doit donc tenir compte des PV déjà perdus avant le boss. Aucune interface, animation ou dépendance Three.js n’est intégrée ; une future UI pourra consommer le journal sans recalculer les combats.
+Contrairement à `evaluateBossCheck`, `runFloor` conserve l’attrition des combats précédents : l’équilibrage d’un étage complet doit donc tenir compte des PV déjà perdus avant le boss.
+
+### Rejeu minimal dans l’interface
+
+`npm run dev` lance une démonstration HTML/TypeScript qui exécute `runFloor` puis rejoue son journal. Le champ de soins accepte `0` pour conserver l’attrition ou `1000` pour restaurer les PV entre les combats et observer une victoire de démonstration. L’écran propose le lancement, la pause, la reprise et le rejeu, avec les PV et les actions chronologiques.
+
+`src/ui/journal.ts` reconstruit les PV après chaque `AttackEvent`, sans DOM et avec des tests dédiés. `src/main.ts` gère uniquement l’affichage et le minuteur. Cette interface rejoue le résultat complet ; une **petite API de simulation pas à pas** reste à ajouter pour du direct interactif. Aucun Three.js n’est utilisé dans cette démonstration.
 
 ## Modifications d’équipement
 

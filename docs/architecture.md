@@ -38,7 +38,10 @@ src/
 │   ├── equipment/
 │   └── storage/
 ├── game/
-└── ui/
+├── ui/
+│   └── journal.ts
+├── main.ts
+└── style.css
 ```
 
 | Module | Responsabilité |
@@ -52,9 +55,11 @@ src/
 | `domain/storage` | Contenants spécialisés et capacité en emplacements |
 | `armor` | Labels français optionnels des emplacements |
 | `game` | Orchestration future des runs |
-| `ui` | Interfaces futures, séparées du moteur |
+| `ui` | Rejeu du journal, reconstruction des PV et interfaces séparées du moteur |
 
 Les modules métier sont en TypeScript pur, sans Three.js ni DOM. Les identifiants techniques sont stables et en anglais ; les noms affichés et descriptions restent en français.
+
+`src/ui/journal.ts` est également pur : il reconstruit les PV du joueur et de l’ennemi après chaque événement, y compris les soins entre les combats. `src/main.ts` isole le DOM, les contrôles et le minuteur de rejeu. Pour du direct interactif, une petite API de simulation pas à pas restera nécessaire ; la démonstration actuelle rejoue le résultat complet de `runFloor`.
 
 ## Modèle commun
 
@@ -117,6 +122,7 @@ Le registre `CONTENT_REGISTRY` contient **80 identifiants uniques**. Les armes c
 | `vibe/combat-0d0f92` | Moteur de rencontres fusionné via #22 | #6 |
 | `vibe/etages-0d0f92` | Structure des étages fusionnée via #23 | #11 |
 | `vibe/runfloor-0d0f92` | Orchestrateur `runFloor` fusionné via #25 | #6, #11 |
+| `vibe/ui-journal-0d0f92` | Rejeu minimal du journal et des PV | #6, #11 |
 | `vibe/inventaire-0d0f92` | Interface et persistance de l’inventaire | #3 |
 | `vibe/equipement-0d0f92` | Interface d’équipement et effets en combat | #5, #7, #8 |
 
@@ -131,4 +137,4 @@ npm run build
 
 Le workflow `.github/workflows/ci.yml` reproduit ces validations avec Node.js 22 sur chaque PR vers `main` et sur chaque push dans `main`, après `npm ci`.
 
-Les **94 tests** couvrent les formules, les paliers et plafonds, l’agrégation des stats, les modifications d’équipement, le stockage, les labels, les 80 contenus, le moteur de rounds et la progression. Les scénarios vérifient les ennemis à 0 PV, la conservation des PV du joueur, les critiques reproductibles, l’arrêt sur défaite, les rencontres de 2 à 4 adversaires, un étage à 5 combats, l’orchestrateur `runFloor`, la limite de rounds du boss, l’attrition et les stat checks des boss. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.
+Les **96 tests** couvrent les formules, les paliers et plafonds, l’agrégation des stats, les modifications d’équipement, le stockage, les labels, les 80 contenus, le moteur de rounds et la progression. Les scénarios vérifient les ennemis à 0 PV, la conservation des PV du joueur, les critiques reproductibles, l’arrêt sur défaite, les rencontres de 2 à 4 adversaires, un étage à 5 combats, l’orchestrateur `runFloor`, la limite de rounds du boss, l’attrition, les stat checks des boss et la reconstruction des PV pendant le rejeu du journal. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.
