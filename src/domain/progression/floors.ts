@@ -7,8 +7,6 @@ import type { EquipmentInstance } from '../shared/equipment';
 import { calculateStats, type StatValues } from '../shared/stats';
 import type { DamageType, StatBonus, WeaponDefinition } from '../shared/types';
 
-export const FLOOR_COMBAT_COUNT = 3;
-
 export interface FloorPlayerBuild {
   readonly equipment: readonly EquipmentInstance[];
   readonly baseStats?: readonly StatBonus[];
@@ -34,9 +32,15 @@ export interface FloorBoss extends FloorOpponent {
   readonly roundLimit: number;
 }
 
+export interface FloorCombatProfile {
+  readonly targetRounds: number;
+  readonly armor: number;
+  readonly damageRatio: number;
+}
+
 export interface FloorDefinition {
   readonly depth: number;
-  readonly combats: readonly [FloorOpponent, FloorOpponent, FloorOpponent];
+  readonly combats: readonly FloorOpponent[];
   readonly boss: FloorBoss;
 }
 
@@ -60,11 +64,13 @@ export interface BossCheck {
   readonly passes: boolean;
 }
 
-export const FLOOR_COMBAT_PROFILES = [
+export const FLOOR_COMBAT_PROFILES: readonly FloorCombatProfile[] = [
   { targetRounds: 2, armor: 0, damageRatio: 0.03 },
   { targetRounds: 3, armor: 10, damageRatio: 0.05 },
   { targetRounds: 4, armor: 20, damageRatio: 0.08 },
-] as const;
+];
+
+export const FLOOR_COMBAT_COUNT = FLOOR_COMBAT_PROFILES.length;
 
 export const DEFAULT_FLOOR_BALANCE: FloorBalance = {
   depthGrowth: 1.5,
@@ -123,6 +129,19 @@ function assertBalance(balance: FloorBalance): void {
   }
 }
 
+function assertCombatProfiles(profiles: readonly FloorCombatProfile[]): void {
+  if (profiles.length === 0) {
+    throw new Error('Un étage doit contenir au moins 1 combat');
+  }
+  for (const profile of profiles) {
+    if (!Number.isInteger(profile.targetRounds) || profile.targetRounds < 1
+      || !Number.isFinite(profile.armor) || profile.armor < 0
+      || !Number.isFinite(profile.damageRatio) || profile.damageRatio <= 0) {
+      throw new Error('Profil de combat invalide');
+    }
+  }
+}
+
 function createArmorStats(armor: number): StatValues {
   return { armor: { flat: armor, percent: 0 } };
 }
@@ -167,15 +186,17 @@ export function createFloor(
   depth: number,
   referenceBuild: FloorPlayerBuild,
   balance: FloorBalance = DEFAULT_FLOOR_BALANCE,
+  combatProfiles: readonly FloorCombatProfile[] = FLOOR_COMBAT_PROFILES,
 ): FloorDefinition {
   if (!Number.isInteger(depth) || depth < 1) {
     throw new Error('Profondeur d’étage invalide');
   }
   assertBalance(balance);
+  assertCombatProfiles(combatProfiles);
 
   const player = createFloorPlayerSnapshot(referenceBuild);
   const difficulty = balance.depthGrowth ** (depth - 1);
-  const combats = FLOOR_COMBAT_PROFILES.map((profile, index): FloorOpponent => {
+  const combats = combatProfiles.map((profile, index): FloorOpponent => {
     const stats = createArmorStats(profile.armor * difficulty);
     const playerDps = calculatePlayerDps(player, stats);
     const desiredDamage = player.maxHp * profile.damageRatio * difficulty;
@@ -206,7 +227,7 @@ export function createFloor(
 
   return {
     depth,
-    combats: [combats[0], combats[1], combats[2]],
+    combats,
     boss,
   };
 }
@@ -215,12 +236,17 @@ export function descendFloor(
   current: FloorDefinition,
   nextReferenceBuild: FloorPlayerBuild,
   balance: FloorBalance = DEFAULT_FLOOR_BALANCE,
+  combatProfiles: readonly FloorCombatProfile[] = FLOOR_COMBAT_PROFILES,
 ): FloorDefinition {
-  const next = createFloor(current.depth + 1, nextReferenceBuild, balance);
-  const combatsIncrease = next.combats.every((combat, index) => (
-    combat.maxHp > current.combats[index].maxHp
-    && combat.baseDamage > current.combats[index].baseDamage
-  ));
+  if (current.combats.length === 0) {
+    throw new Error('Étage courant sans combat');
+  }
+  const next = createFloor(current.depth + 1, nextReferenceBuild, balance, combatProfiles);
+  const combatsIncrease = next.combats.length >= current.combats.length
+    && next.combats.every((combat, index) => {
+      const previous = current.combats[Math.min(index, current.combats.length - 1)];
+      return combat.maxHp > previous.maxHp && combat.baseDamage > previous.baseDamage;
+    });
   const bossIncreases = next.boss.maxHp > current.boss.maxHp
     && next.boss.baseDamage > current.boss.baseDamage
     && getBossRequiredDps(next.boss) > getBossRequiredDps(current.boss);
