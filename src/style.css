@@ -15,14 +15,166 @@ body {
   min-height: 100vh;
 }
 
-.boot {
-  min-height: 100vh;
-  display: grid;
-  place-content: center;
-  text-align: center;
-  letter-spacing: 0.12em;
+button,
+input {
+  font: inherit;
 }
 
-.boot p {
+button {
+  border: 1px solid #70f6d2;
+  border-radius: 0.4rem;
+  padding: 0.65rem 1rem;
+  color: #090b16;
+  background: #70f6d2;
+  cursor: pointer;
+}
+
+button:disabled {
+  border-color: #45465c;
+  color: #8b8da3;
+  background: #242638;
+  cursor: not-allowed;
+}
+
+.app {
+  width: min(960px, calc(100% - 2rem));
+  margin: 0 auto;
+  padding: 2rem 0 3rem;
+}
+
+.header {
+  margin-bottom: 1.5rem;
+}
+
+.header h1 {
+  margin: 0.2rem 0 0.5rem;
+}
+
+.header p {
+  margin: 0;
+  color: #b7b9cc;
+}
+
+.eyebrow {
   color: #70f6d2;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: auto minmax(7rem, 10rem) repeat(3, auto);
+  gap: 0.75rem;
+  align-items: center;
+  padding: 1rem;
+  border: 1px solid #292c42;
+  border-radius: 0.6rem;
+  background: #11142a;
+}
+
+.controls label {
+  font-weight: 650;
+}
+
+.controls input {
+  width: 100%;
+  border: 1px solid #45465c;
+  border-radius: 0.4rem;
+  padding: 0.6rem;
+  color: #f4f2ff;
+  background: #090b16;
+}
+
+.hint {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #9da0b8;
+  font-size: 0.85rem;
+}
+
+.status {
+  min-height: 1.5rem;
+  margin: 1rem 0;
+  font-weight: 700;
+}
+
+.status[data-outcome='victory'] {
+  color: #70f6d2;
+}
+
+.status[data-outcome='defeat'] {
+  color: #ff7b8f;
+}
+
+.combatants {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.combatant {
+  padding: 1rem;
+  border: 1px solid #292c42;
+  border-radius: 0.6rem;
+  background: #11142a;
+}
+
+.combatant h2 {
+  margin-top: 0;
+  font-size: 1rem;
+}
+
+.combatant progress {
+  width: 100%;
+  height: 1.2rem;
+  accent-color: #70f6d2;
+}
+
+.combatant p {
+  margin-bottom: 0;
+  color: #b7b9cc;
+  font-variant-numeric: tabular-nums;
+}
+
+.journal-section {
+  margin-top: 1.5rem;
+}
+
+.journal {
+  max-height: 24rem;
+  margin: 0;
+  padding: 1rem 1rem 1rem 2.5rem;
+  overflow-y: auto;
+  border: 1px solid #292c42;
+  border-radius: 0.6rem;
+  background: #0d1020;
+  color: #c9cbe0;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+.journal li {
+  padding-left: 0.25rem;
+}
+
+.journal li::marker {
+  color: #70f6d2;
+}
+
+code {
+  color: #70f6d2;
+}
+
+@media (max-width: 720px) {
+  .controls,
+  .combatants {
+    grid-template-columns: 1fr;
+  }
+
+  .controls button,
+  .controls input {
+    width: 100%;
+  }
 }
