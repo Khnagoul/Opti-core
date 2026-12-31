@@ -78,6 +78,7 @@ export interface CombatSequenceResult {
 export interface CombatOptions {
   readonly random?: () => number;
   readonly maxRounds?: number;
+  readonly onTimeout?: 'error' | 'defeat';
   readonly coefficients?: CombatCoefficients;
 }
 
@@ -239,6 +240,10 @@ export function runCombat(
     if (currentPlayer.hp <= 0) {
       return createCombatResult(combatIndex, 'defeat', round, currentPlayer, currentEnemy, events);
     }
+  }
+
+  if (options.onTimeout === 'defeat') {
+    return createCombatResult(combatIndex, 'defeat', maxRounds, currentPlayer, currentEnemy, events);
   }
 
   throw new Error(`Combat non terminé après ${maxRounds} rounds`);

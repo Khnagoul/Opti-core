@@ -2,7 +2,7 @@
 
 Arbre des dépendances techniques et fonctionnelles du prototype. Les issues décrivent les fonctionnalités ; les branches et les PR portent leur implémentation.
 
-**État actuel :** le socle, les formules de combat, le moteur de rencontres, les étages, les modifications d’équipement, le stockage et les labels d’armure sont intégrés dans `main`. Une fonctionnalité intégrée n’est pas nécessairement terminée : son interface, ses effets ou sa boucle complète peuvent rester à construire.
+**État actuel :** le socle, les formules de combat, le moteur de rencontres, l’orchestrateur `runFloor`, les étages, les modifications d’équipement, le stockage et les labels d’armure sont intégrés dans `main`. Une fonctionnalité intégrée n’est pas nécessairement terminée : son interface, ses effets ou sa boucle complète peuvent rester à construire.
 
 ## Socle intégré dans `main`
 
@@ -12,6 +12,7 @@ flowchart TB
     C["Combat<br/>formules et Hâte — #19"]
     R["Moteur de rencontres<br/>rounds et journal — #22"]
     P["Étages et boss<br/>structure et calibration — #23"]
+    O["Orchestrateur<br/>runFloor — #25"]
     E["Équipement<br/>gemmes et enchantements — #16"]
     S["Stockage<br/>contenants et storageSize — #18"]
     A["Labels d’armure — #17"]
@@ -20,18 +21,20 @@ flowchart TB
     M --> C
     M --> R
     M --> P
+    M --> O
     M --> E
     M --> S
     M --> A
     M --> D
 
     classDef integrated fill:#1d76db,stroke:#333,stroke-width:2px,color:#fff
-    class M,C,R,P,E,S,A,D integrated
+    class M,C,R,O,P,E,S,A,D integrated
 ```
 
 - **#19** : types partagés, registre, contenus, formules configurables et paliers de Hâte.
 - **#22** : moteur de rencontres à nombre variable, ordre des actions, journal, profils d’étage variables et build initial à 60 PV.
 - **#23** : structure 3 combats + boss et calibration des stat checks.
+- **#25** : orchestrateur `runFloor`, enchaînement des étages, conservation des PV et défaite à la limite du boss.
 - **#16** : sertissage, retrait des gemmes, application/retrait des enchantements et stocks limités.
 - **#18** : contenants spécialisés et capacité calculée avec `storageSize × quantité`.
 - **#17** : labels français optionnels des dix emplacements d’armure.
@@ -41,14 +44,14 @@ flowchart TB
 | Domaine | Déjà intégré dans `main` | Travail restant | Suivi |
 |---|---|---|---|
 | Dégâts et stats | Formules pures, critiques, mitigation, PV et Esprit | Équilibrage avec de vrais combats | #4 |
-| Combat | Formules, Hâte, moteur à nombre variable, journal et PV rééquilibrés | Orchestrateur `runFloor`, interface, récompenses et effets spéciaux | #6 |
+| Combat | Formules, Hâte, moteur à nombre variable, `runFloor`, journal et PV rééquilibrés | Interface, récompenses et effets spéciaux | #6 |
 | Inventaire | Contenants, ajout/retrait et capacité en emplacements | Interface et persistance entre les étages | #3 — branche `vibe/inventaire-0d0f92` |
 | Équipement | Instances, gemmes et enchantements | Interface d’équipement et effets spéciaux en combat | #5, #7, #8 — branche `vibe/equipement-0d0f92` |
 | Comparaison | Stats et calculs de base | Comparateur de builds et bonus d’ensemble | #12 |
 | Talents et sorts | Emplacements de contenu à définir | Arbre de talents, sorts actifs et synergies | #9 |
-| Progression | Combats à nombre variable, boss et stat checks | Liaison `runFloor`, loot et record persistant | #10, #11 |
+| Progression | Combats à nombre variable, boss, stat checks et orchestrateur `runFloor` | Affichage du journal, loot et record persistant | #10, #11 |
 | Interface | Modules métier séparés de l’UI | Journal de combat et écran de préparation du build | #6, #14 |
-| Tests | Vitest et 86 tests dans `main` | Étendre la couverture et réévaluer le périmètre initial | #13 |
+| Tests | Vitest et 94 tests dans `main` | Étendre la couverture et réévaluer le périmètre initial | #13 |
 
 ### Idées futures sans issue dédiée
 
@@ -64,15 +67,18 @@ flowchart LR
     M["main<br/>branche stable"]
     C["vibe/combat-0d0f92<br/>moteur fusionné — #22"]
     F["vibe/etages-0d0f92<br/>étages fusionnés — #23"]
+    O["vibe/runfloor-0d0f92<br/>orchestrateur fusionné — #25"]
     I["vibe/inventaire-0d0f92<br/>UI et persistance — #3"]
     E["vibe/equipement-0d0f92<br/>UI et effets — #5/#7/#8"]
 
     M --> C
     M --> F
+    M --> O
     M --> I
     M --> E
     C --> M
     F --> M
+    O --> M
     I --> M
     E --> M
 
@@ -80,7 +86,7 @@ flowchart LR
     classDef todo fill:#0e8a16,stroke:#333,stroke-width:2px,color:#fff
     classDef integrated fill:#1d76db,stroke:#333,stroke-width:2px,color:#fff
     class M stable
-    class C,F integrated
+    class C,F,O integrated
     class I,E todo
 ```
 
@@ -91,7 +97,7 @@ flowchart LR
 
 ## Ordre de construction recommandé
 
-1. **#6 et #11 — créer `runFloor`** pour enchaîner les combats et le boss, puis afficher leur journal.
+1. **#6 et #11 — brancher l’affichage** sur le journal de `runFloor`, puis intégrer les graphismes choisis.
 2. **#3 et #5** — inventaire persistant et interface d’équipement, une branche à la fois.
 3. **#10 → #14** — récompenses puis écran de build ; record persistant dans #11.
 4. **#7/#8 → #9 → #12** — finaliser les effets, talents et comparaison.
