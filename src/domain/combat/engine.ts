@@ -249,8 +249,8 @@ export function runEncounter(
   encounter: EncounterDefinition,
   options: SequenceOptions = {},
 ): CombatSequenceResult {
-  if (encounter.enemies.length !== 3) {
-    throw new Error('Une rencontre doit contenir exactement 3 adversaires');
+  if (encounter.enemies.length === 0) {
+    throw new Error('Une rencontre doit contenir au moins 1 adversaire');
   }
 
   const healing = options.healingBetweenCombats ?? 0;

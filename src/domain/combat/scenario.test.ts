@@ -76,16 +76,27 @@ describe('scénario de combat de référence', () => {
     expect(result.player.hp).toBeLessThanOrEqual(result.player.maxHp);
   });
 
-  it('impose exactement trois adversaires par rencontre', () => {
+  it('accepte un nombre variable de combats et refuse une rencontre vide', () => {
     const build = createBaseTestBuild();
-    expect(() => runEncounter(build, {
+    const shortResult = runEncounter(build, {
       ...TEST_ENCOUNTER,
       enemies: TEST_ENEMIES.slice(0, 2),
-    })).toThrow(/exactement 3 adversaires/);
-    expect(() => runEncounter(build, {
+    }, { random: () => 0.99 });
+    const longResult = runEncounter(build, {
       ...TEST_ENCOUNTER,
       enemies: [...TEST_ENEMIES, TEST_ENEMIES[0]],
-    })).toThrow(/exactement 3 adversaires/);
+    }, { random: () => 0.99 });
+
+    expect(shortResult.status).toBe('victory');
+    expect(shortResult.combats.map((combat) => combat.rounds)).toEqual([3, 4]);
+    expect(shortResult.player.hp).toBe(47);
+    expect(longResult.status).toBe('victory');
+    expect(longResult.combats.map((combat) => combat.rounds)).toEqual([3, 4, 5, 3]);
+    expect(longResult.player.hp).toBe(27);
+    expect(() => runEncounter(build, {
+      ...TEST_ENCOUNTER,
+      enemies: [],
+    })).toThrow(/au moins 1 adversaire/);
   });
 
   it('arrête la rencontre immédiatement après une défaite', () => {
