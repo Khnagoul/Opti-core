@@ -26,7 +26,8 @@ src/
 │   │   └── scenario.ts
 │   ├── progression/
 │   │   ├── floors.ts
-│   │   └── floor-scenario.ts
+│   │   ├── floor-scenario.ts
+│   │   └── run-floor.ts
 │   ├── shared/
 │   │   ├── types.ts
 │   │   ├── stats.ts
@@ -44,7 +45,7 @@ src/
 |---|---|
 | `domain/shared` | Types, bonus `flat`/`percent`, calcul des stats, registre et instances d’équipement |
 | `domain/combat` | Formules pures, résolution des rounds, rencontres et scénarios test |
-| `domain/progression` | Structure des étages, difficulté croissante et calibration des boss |
+| `domain/progression` | Structure des étages, difficulté croissante, calibration des boss et orchestration `runFloor` |
 | `domain/weapons` | Recherche et calcul des armes |
 | `domain/armors` | Emplacements canoniques et valeur d’armure |
 | `domain/equipment` | Sertissage, retrait des gemmes, enchantements et stocks |
@@ -94,7 +95,9 @@ Les bonus génériques utilisent `damage_bonus`. Les bonus spécifiques utilisen
 
 `domain/progression/floors.ts` reste un module pur séparé du moteur de rounds. `createFloor` produit les combats définis par ses profils puis un boss à partir d’un build optimisé de référence. Trois profils sont fournis par défaut, avec des cibles de 2/3/4 rounds, mais une liste personnalisée de taille variable peut être injectée. `descendFloor` accepte l’ajout de combats, refuse leur retrait et vérifie que les PV et dégâts des combats, ainsi que les PV, dégâts et DPS requis du boss, augmentent strictement. Les combats ajoutés sont comparés au dernier combat de l’étage précédent.
 
-Le boss utilise `DEFAULT_FLOOR_BALANCE` : ratio DPS de référence/requis de **1,05**, limite de **10 rounds**, armure de **30** et objectif de **95 % des PV du joueur absorbés** avant sa mort. `getBossRequiredDps` expose `PV / roundLimit`. `evaluateBossCheck` calcule le DPS moyen après mitigation, les rounds nécessaires et les PV restants ; il exige à la fois le DPS et la survie. Les tests vérifient un échec des builds non optimisés et une réussite à environ 5 % de marge avec les builds de référence des étages 1 et 2. L’adaptateur vers le moteur, les récompenses et le record persistant restent séparés.
+Le boss utilise `DEFAULT_FLOOR_BALANCE` : ratio DPS de référence/requis de **1,05**, limite de **10 rounds**, armure de **30** et objectif de **95 % des PV du joueur absorbés** avant sa mort. `getBossRequiredDps` expose `PV / roundLimit`. `evaluateBossCheck` calcule le DPS moyen après mitigation, les rounds nécessaires et les PV restants ; il exige à la fois le DPS et la survie, en évaluant le boss isolément.
+
+`run-floor.ts` assure l’adaptation au moteur et l’enchaînement des combats puis du boss, avec conservation des PV, soins optionnels et défaite structurée à la limite du boss. Contrairement au stat check isolé, il conserve l’attrition des combats précédents. Le résultat et les `AttackEvent` sont publiés sans DOM ni Three.js ; l’interface reste un module séparé, tout comme les récompenses et le record persistant.
 
 ## Contenus
 
@@ -113,6 +116,7 @@ Le registre `CONTENT_REGISTRY` contient **80 identifiants uniques**. Les armes c
 |---|---|---|
 | `vibe/combat-0d0f92` | Moteur de rencontres fusionné via #22 | #6 |
 | `vibe/etages-0d0f92` | Structure des étages fusionnée via #23 | #11 |
+| `vibe/runfloor-0d0f92` | Orchestrateur `runFloor` et journal | #6, #11 |
 | `vibe/inventaire-0d0f92` | Interface et persistance de l’inventaire | #3 |
 | `vibe/equipement-0d0f92` | Interface d’équipement et effets en combat | #5, #7, #8 |
 
@@ -127,4 +131,4 @@ npm run build
 
 Le workflow `.github/workflows/ci.yml` reproduit ces validations avec Node.js 22 sur chaque PR vers `main` et sur chaque push dans `main`, après `npm ci`.
 
-Les **86 tests** couvrent les formules, les paliers et plafonds, l’agrégation des stats, les modifications d’équipement, le stockage, les labels, les 80 contenus, le moteur de rounds et la progression. Les scénarios vérifient les ennemis à 0 PV, la conservation des PV du joueur, les critiques reproductibles, l’arrêt sur défaite, les rencontres de 2 à 4 adversaires, un étage à 5 combats, la difficulté croissante et les stat checks des boss. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.
+Les **94 tests** couvrent les formules, les paliers et plafonds, l’agrégation des stats, les modifications d’équipement, le stockage, les labels, les 80 contenus, le moteur de rounds et la progression. Les scénarios vérifient les ennemis à 0 PV, la conservation des PV du joueur, les critiques reproductibles, l’arrêt sur défaite, les rencontres de 2 à 4 adversaires, un étage à 5 combats, l’orchestrateur `runFloor`, la limite de rounds du boss, l’attrition et les stat checks des boss. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.
