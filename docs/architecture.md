@@ -116,7 +116,7 @@ Le registre `CONTENT_REGISTRY` contient **80 identifiants uniques**. Les armes c
 |---|---|---|
 | `vibe/combat-0d0f92` | Moteur de rencontres fusionné via #22 | #6 |
 | `vibe/etages-0d0f92` | Structure des étages fusionnée via #23 | #11 |
-| `vibe/runfloor-0d0f92` | Orchestrateur `runFloor` et journal | #6, #11 |
+| `vibe/runfloor-0d0f92` | Orchestrateur `runFloor` fusionné via #25 | #6, #11 |
 | `vibe/inventaire-0d0f92` | Interface et persistance de l’inventaire | #3 |
 | `vibe/equipement-0d0f92` | Interface d’équipement et effets en combat | #5, #7, #8 |
 
