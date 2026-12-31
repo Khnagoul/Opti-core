@@ -20,8 +20,8 @@ Labels de type en complément : `feature`, `ui`, `tech`, `bug`, `equilibrage`.
 
 | Branche | Périmètre | Issues |
 |---|---|---|
-| `vibe/combat-0d0f92` | Rounds déterministes et journal de combat | #6 |
-| `vibe/etages-0d0f92` | Structure 3 combats + boss et stat check | #11 |
+| `vibe/combat-0d0f92` | Moteur de rencontres fusionné via #22 | #6 |
+| `vibe/etages-0d0f92` | Structure des étages fusionnée via #23 | #11 |
 | `vibe/inventaire-0d0f92` | Interface et persistance de l’inventaire | #3 |
 | `vibe/equipement-0d0f92` | Interface d’équipement et effets en combat | #5, #7, #8 |
 
@@ -45,11 +45,12 @@ Les branches de talents et d’UI générale seront créées lorsque leur travai
 
 ## 🚧 En cours (`status/in-progress`)
 
-- [ ] [#11 — Progression d'étages & difficulté croissante](https://github.com/Khnagoul/Opti-core/issues/11) — structure intégrée dans `main` ; intégration moteur et record restants.
+- [ ] [#6 — Boucle de combat automatique](https://github.com/Khnagoul/Opti-core/issues/6) — moteur intégré dans `main` ; `runFloor`, interface et récompenses restants.
+- [ ] [#11 — Progression d'étages & difficulté croissante](https://github.com/Khnagoul/Opti-core/issues/11) — structure et profils variables intégrés dans `main` ; orchestration et record restants.
 
 ## 👀 Review / Test (`status/review`)
 
-- [ ] [#6 — Boucle de combat automatique](https://github.com/Khnagoul/Opti-core/issues/6) — moteur de rencontres configurables en revue ; interface et récompenses restantes.
+- _Aucune issue en review pour le moment._
 
 ## ✅ Terminé (`status/done`)
 
@@ -58,9 +59,9 @@ Les branches de talents et d’UI générale seront créées lorsque leur travai
 ## Synchronisation avec le code intégré
 
 - **#3** : le domaine du stockage et `storageSize` sont dans `main` ; l’interface et la persistance restent à faire.
-- **#4** : les formules configurables sont dans `main` ; leur intégration au moteur est en revue dans #6 et l’équilibrage reste à faire.
-- **#6** : le moteur de rencontres à nombre variable, les événements et les scénarios calibrés sont implémentés sur `vibe/combat-0d0f92` avec 86 tests au total ; l’interface, les récompenses et les effets spéciaux restent à faire.
-- **#11** : la structure 3 combats + boss et les stat checks sont intégrés dans `main` ; les profils variables sont implémentés sur la branche de #6, et l’intégration au moteur, les récompenses et le record persistant restent à faire.
+- **#4** : les formules configurables sont intégrées au moteur dans `main` ; leur équilibrage avec de vrais combats reste à faire.
+- **#6** : le moteur de rencontres à nombre variable, les événements et les scénarios calibrés sont intégrés dans `main` avec 86 tests au total ; `runFloor`, l’interface, les récompenses et les effets spéciaux restent à faire.
+- **#11** : la structure des étages, les profils variables et les stat checks sont intégrés dans `main` ; l’orchestrateur `runFloor`, les récompenses et le record persistant restent à faire.
 - **#7/#8** : les contenus et modifications de base sont dans `main` ; les interfaces et effets en combat restent à faire.
 - **#13** : Vitest et les tests existent déjà dans `main` ; le label et le périmètre initial sont à réévaluer.
 - **#20** : la structure a été simplifiée autour de `main` ; l’issue peut être fermée après validation de cette organisation.
