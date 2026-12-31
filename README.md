@@ -75,7 +75,13 @@ Le bonus est plafonné à **+4 attaques** à partir de 200. `getHasteAttackProfi
 
 Le boss est calibré à partir d’un build optimisé de référence : sa limite est de 10 rounds, son DPS requis est `PV / 10`, et le DPS moyen du build après mitigation doit lui laisser environ **5 % de marge**. La calibration vise également **5 % de PV restants** après les attaques moyennes du boss. `evaluateBossCheck` expose le DPS possible, le DPS requis, leur ratio, les rounds nécessaires, les PV restants et les validations de DPS et de survie.
 
-Sur l’étage 1 test, le boss a **77 PV** et exige **7,7 DPS** : le build optimisé atteint **7,998 DPS** (+3,9 % arrondi) et termine avec **8,5 PV sur 170**. Les builds de base et insuffisamment optimisés échouent. À l’étage 2, le boss exige **12,1 DPS** : le nouveau build optimisé passe de justesse avec **22,25 PV sur 445**, tandis que le build de l’étage 1 échoue. Ces calculs utilisent les dégâts moyens, critiques et Hâte incluses ; l’intégration effective des étages dans le moteur, les récompenses et la persistance du record restent à implémenter.
+Sur l’étage 1 test, le boss a **77 PV** et exige **7,7 DPS** : le build optimisé atteint **7,998 DPS** (+3,9 % arrondi) et termine avec **8,5 PV sur 170**. Les builds de base et insuffisamment optimisés échouent. À l’étage 2, le boss exige **12,1 DPS** : le nouveau build optimisé passe de justesse avec **22,25 PV sur 445**, tandis que le build de l’étage 1 échoue. Ces calculs utilisent les dégâts moyens, critiques et Hâte incluses, et évaluent le boss isolément sans simuler l’attrition des combats précédents.
+
+### Orchestrateur d’étage
+
+`src/domain/progression/run-floor.ts` réutilise le snapshot complet du build et enchaîne `floor.combats`, puis `floor.boss`, via `runCombat`. Il conserve les PV du joueur, applique les soins optionnels entre les combats, arrête la séquence sur défaite et transforme le dépassement du `roundLimit` du boss en défaite structurée. `FloorRunResult` expose la profondeur, le statut, les combats, l’état final du joueur et tous les événements.
+
+Contrairement à `evaluateBossCheck`, `runFloor` conserve l’attrition des combats précédents : l’équilibrage d’un étage complet doit donc tenir compte des PV déjà perdus avant le boss. Aucune interface, animation ou dépendance Three.js n’est intégrée ; une future UI pourra consommer le journal sans recalculer les combats.
 
 ## Modifications d’équipement
 
