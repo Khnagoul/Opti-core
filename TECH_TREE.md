@@ -53,21 +53,19 @@ flowchart TB
 | Interface | Modules métier séparés de l’UI | Journal de combat et écran de préparation du build | #6, #14 |
 | Tests | Vitest et 94 tests dans `main` | Étendre la couverture et réévaluer le périmètre initial | #13 |
 
-## Prochain chantier : `runFloor` et affichage à l’écran
+## `runFloor` intégré et affichage à venir
 
-Cette étape relie les modules déjà intégrés. Elle ne reconçoit pas les formules de combat.
+### Orchestrateur désormais intégré
 
-### Orchestrateur `runFloor`
+- `runFloor` adapte `FloorPlayerBuild`, `FloorOpponent` et `FloorBoss` au moteur sans dupliquer les calculs.
+- Il parcourt `floor.combats` dans l’ordre, puis `floor.boss`, en conservant le nombre variable de combats.
+- Il conserve les PV du joueur, applique les soins optionnels et arrête immédiatement la séquence sur défaite.
+- Le moteur gère l’ordre joueur puis ennemi, la Hâte, les critiques, la mitigation et l’arrêt à 0 PV.
+- Le `roundLimit` du boss est appliqué séparément et son dépassement produit une défaite structurée.
+- `FloorRunResult` expose le statut, les combats, l’état final du joueur et les événements, sans DOM ni Three.js.
+- Contrairement à `evaluateBossCheck`, qui évalue le boss isolément, `runFloor` conserve l’attrition des combats précédents.
 
-- Adapter `FloorPlayerBuild`, `FloorOpponent` et `FloorBoss` aux types `PlayerBuild` et `EnemyDefinition` du moteur, sans dupliquer les calculs.
-- Parcourir `floor.combats` dans l’ordre, puis `floor.boss`, en conservant le nombre variable de combats.
-- Conserver les PV du joueur entre les combats et appliquer les soins uniquement selon la règle choisie.
-- Laisser le moteur gérer l’ordre joueur puis ennemi, la Hâte, les critiques, la mitigation et l’arrêt à 0 PV.
-- Appliquer le `roundLimit` du boss séparément du maximum de rounds des combats normaux.
-- Arrêter immédiatement la séquence sur défaite et ne jamais commencer un combat avec un combattant à 0 PV.
-- Retourner un résultat structuré : statut, combats, état final du joueur et événements, sans DOM ni Three.js.
-
-### Affichage à l’écran
+### Affichage à l’écran — prochain chantier
 
 - Consommer les `AttackEvent` produits par le moteur au lieu de recalculer les combats dans l’UI.
 - Afficher la profondeur, le numéro de combat, le round, l’attaquant, le défenseur et l’index d’attaque de Hâte.
@@ -75,11 +73,19 @@ Cette étape relie les modules déjà intégrés. Elle ne reconçoit pas les for
 - Afficher le journal chronologique et les états de victoire ou de défaite. Une animation pourra rejouer les mêmes événements sans modifier le résultat.
 - Garder `src/ui` séparé des modules métier pour brancher plus tard les animations cell shading.
 
+### API de simulation pas à pas à ajouter
+
+- `runFloor` simule actuellement tout l’étage avant de retourner son résultat : une interface peut déjà rejouer ce journal après coup.
+- Pour du direct interactif avec pauses et reprise, ajouter une **petite API métier de simulation pas à pas**, sans DOM ni Three.js.
+- Cette API devra exposer l’initialisation, l’avancement d’un événement ou d’un round, la lecture de l’état courant et le statut, avec un RNG injectable.
+- Elle devra produire le même journal que `runFloor` et laisser l’UI avancer sans recalculer les formules de combat.
+- Ses tests devront vérifier la reproductibilité, la conservation des PV, l’arrêt sur défaite et la limite de rounds du boss.
+
 ### Critères de validation
 
-- Tests unitaires de l’adaptateur et de l’enchaînement avec un étage à 5 combats puis son boss.
-- Vérification de la conservation des PV, de l’arrêt sur défaite et de la limite de rounds du boss.
-- Relecture déterministe du même journal avec un RNG injecté avant de brancher l’animation.
+- Les tests du domaine couvrent déjà l’enchaînement à 5 combats puis boss, la conservation des PV, la défaite et la limite du boss.
+- Les tests de l’interface devront vérifier la reconstruction des PV pendant le rejeu et la restitution du journal.
+- Les tests de la future API pas à pas devront garantir la même séquence que `runFloor` avec le même RNG.
 
 Les récompenses, le loot et le record persistant restent les étapes suivantes.
 
@@ -127,7 +133,7 @@ flowchart LR
 
 ## Ordre de construction recommandé
 
-1. **#6 et #11 — brancher l’affichage** sur le journal de `runFloor`, puis intégrer les graphismes choisis.
+1. **#6 et #11 — rejouer le journal de `runFloor`**, ajouter l’API pas à pas pour le direct, puis brancher les graphismes choisis.
 2. **#3 et #5** — inventaire persistant et interface d’équipement, une branche à la fois.
 3. **#10 → #14** — récompenses puis écran de build ; record persistant dans #11.
 4. **#7/#8 → #9 → #12** — finaliser les effets, talents et comparaison.
