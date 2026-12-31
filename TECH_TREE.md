@@ -93,6 +93,8 @@ Les récompenses, le loot et le record persistant restent les étapes suivantes.
 
 - Gemmes combinables, rares/légendaires et synthèse.
 - Enchantements élémentaires, uniques et arbre dédié.
+- Stat de **Fatigue** : accumulation pendant les combats, récupération entre les étages et pénalités à équilibrage.
+- Stat de **Folie** : piste de risque/récompense avec seuils et effets aléatoires à prototyper.
 - Respec/réspécialisation.
 - Monnaie, économie et records de méta-progression.
 
