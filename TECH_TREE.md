@@ -50,7 +50,37 @@ flowchart TB
 | Interface | Modules métier séparés de l’UI | Journal de combat et écran de préparation du build | #6, #14 |
 | Tests | Vitest et 86 tests dans `main` | Étendre la couverture et réévaluer le périmètre initial | #13 |
 
-### Idées futures sans issue dédiée
+## Prochain chantier : `runFloor` et affichage à l’écran
+
+Cette étape relie les modules déjà intégrés. Elle ne reconçoit pas les formules de combat.
+
+### Orchestrateur `runFloor`
+
+- Adapter `FloorPlayerBuild`, `FloorOpponent` et `FloorBoss` aux types `PlayerBuild` et `EnemyDefinition` du moteur, sans dupliquer les calculs.
+- Parcourir `floor.combats` dans l’ordre, puis `floor.boss`, en conservant le nombre variable de combats.
+- Conserver les PV du joueur entre les combats et appliquer les soins uniquement selon la règle choisie.
+- Laisser le moteur gérer l’ordre joueur puis ennemi, la Hâte, les critiques, la mitigation et l’arrêt à 0 PV.
+- Appliquer le `roundLimit` du boss séparément du maximum de rounds des combats normaux.
+- Arrêter immédiatement la séquence sur défaite et ne jamais commencer un combat avec un combattant à 0 PV.
+- Retourner un résultat structuré : statut, combats, état final du joueur et événements, sans DOM ni Three.js.
+
+### Affichage à l’écran
+
+- Consommer les `AttackEvent` produits par le moteur au lieu de recalculer les combats dans l’UI.
+- Afficher la profondeur, le numéro de combat, le round, l’attaquant, le défenseur et l’index d’attaque de Hâte.
+- Présenter les PV actuels et maximum, les dégâts bruts et appliqués, les critiques et les PV restants après chaque attaque.
+- Afficher le journal chronologique et les états de victoire ou de défaite. Une animation pourra rejouer les mêmes événements sans modifier le résultat.
+- Garder `src/ui` séparé des modules métier pour brancher plus tard les animations cell shading.
+
+### Critères de validation
+
+- Tests unitaires de l’adaptateur et de l’enchaînement avec un étage à 5 combats puis son boss.
+- Vérification de la conservation des PV, de l’arrêt sur défaite et de la limite de rounds du boss.
+- Relecture déterministe du même journal avec un RNG injecté avant de brancher l’animation.
+
+Les récompenses, le loot et le record persistant restent les étapes suivantes.
+
+## Idées futures sans issue dédiée
 
 - Gemmes combinables, rares/légendaires et synthèse.
 - Enchantements élémentaires, uniques et arbre dédié.
