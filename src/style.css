@@ -63,14 +63,19 @@ button:disabled {
 }
 
 .controls {
-  display: grid;
-  grid-template-columns: auto minmax(7rem, 10rem) repeat(3, auto);
+  display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
-  align-items: center;
+  align-items: end;
   padding: 1rem;
   border: 1px solid #292c42;
   border-radius: 0.6rem;
   background: #11142a;
+}
+
+.control-field {
+  display: grid;
+  gap: 0.35rem;
 }
 
 .controls label {
@@ -78,7 +83,7 @@ button:disabled {
 }
 
 .controls input {
-  width: 100%;
+  width: min(10rem, 100%);
   border: 1px solid #45465c;
   border-radius: 0.4rem;
   padding: 0.6rem;
@@ -87,10 +92,17 @@ button:disabled {
 }
 
 .hint {
-  grid-column: 1 / -1;
+  flex: 1 0 100%;
   margin: 0;
   color: #9da0b8;
   font-size: 0.85rem;
+}
+
+.run-progress {
+  margin: 1rem 0 0;
+  color: #70f6d2;
+  font-size: 0.9rem;
+  font-weight: 700;
 }
 
 .status {
@@ -167,14 +179,204 @@ code {
   color: #70f6d2;
 }
 
+.notebook-section {
+  margin-top: 2rem;
+}
+
+.notebook-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.page-label {
+  color: #b7b9cc;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.notebook-page {
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid #9b7653;
+  border-radius: 0.35rem;
+  color: #3b2a1e;
+  background: #f2e3b3;
+  box-shadow: 0.35rem 0.35rem 0 #5b4130;
+  font-family: Georgia, 'Times New Roman', serif;
+  line-height: 1.5;
+  animation: page-turn 220ms ease-out;
+}
+
+.notebook-header {
+  display: flex;
+  gap: 1rem;
+  align-items: start;
+  justify-content: space-between;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid #9b7653;
+}
+
+.notebook-header h2,
+.notebook-header p {
+  margin: 0;
+}
+
+.notebook-header h2 {
+  margin-top: 0.25rem;
+  font-size: 1.5rem;
+}
+
+.notebook-kicker,
+.notebook-subtitle {
+  color: #6b4b32;
+  font-size: 0.8rem;
+}
+
+.notebook-kicker {
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.notebook-level {
+  display: grid;
+  flex: 0 0 auto;
+  gap: 0.2rem;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.notebook-character {
+  color: #6b4b32;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.notebook-level-up {
+  color: #8b2f2f;
+  font-weight: 700;
+}
+
+.notebook-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding: 1rem 0;
+}
+
+.notebook-summary p {
+  margin: 0;
+}
+
+.notebook-stats,
+.notebook-assessment,
+.notebook-lore {
+  margin-top: 1rem;
+}
+
+.notebook-stats h3,
+.notebook-assessment h3,
+.notebook-lore h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.notebook-table-wrapper {
+  overflow-x: auto;
+}
+
+.notebook table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.notebook th,
+.notebook td {
+  padding: 0.45rem;
+  border-bottom: 1px solid #b58d62;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.notebook th:first-child {
+  text-align: left;
+}
+
+.notebook thead th {
+  color: #6b4b32;
+  font-size: 0.75rem;
+}
+
+.notebook-assessment ul {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.notebook-lore blockquote {
+  margin: 0.5rem 0;
+  padding-left: 1rem;
+  border-left: 3px solid #9b7653;
+  font-size: 1.05rem;
+  font-style: italic;
+}
+
+.notebook-lore p {
+  margin-bottom: 0;
+  color: #6b4b32;
+}
+
+.notebook-footer {
+  margin-top: 1.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #b58d62;
+  color: #6b4b32;
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+@keyframes page-turn {
+  from {
+    opacity: 0.25;
+    transform: translateX(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
 @media (max-width: 720px) {
-  .controls,
   .combatants {
     grid-template-columns: 1fr;
   }
 
+  .controls {
+    align-items: stretch;
+  }
+
+  .control-field,
   .controls button,
   .controls input {
     width: 100%;
+  }
+
+  .notebook-header {
+    flex-direction: column;
+  }
+
+  .notebook-level {
+    text-align: left;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notebook-page {
+    animation: none;
   }
 }

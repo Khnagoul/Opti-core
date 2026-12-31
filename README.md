@@ -67,7 +67,7 @@ Le bonus est plafonné à **+4 attaques** à partir de 200. `getHasteAttackProfi
 
 `runEncounter` accepte une **liste non vide d’adversaires, combattus un par un** : le suivant ne commence qu’après la mort du précédent, et un seul ennemi participe à chaque combat. Le scénario de référence en utilise trois, mais le moteur accepte aussi les rencontres plus courtes ou plus longues. Les PV du joueur sont conservés entre les combats, avec un soin optionnel plafonné aux PV maximum, et une défaite arrête immédiatement la rencontre.
 
-`src/domain/combat/scenario.ts` définit un build test avec `lame-rouillee` et une gemme `force-endurance` : 8 Force, 6 Endurance, **60 PV** et **5,145 dégâts moyens par round**. Les trois ennemis test ont ainsi **15, 19 et 23 PV**, calculés depuis ce DPS pour viser trois rounds. Sans critique, les arrondis produisent réellement **3, 4 et 5 rounds**, et le joueur passe de **60 à 56, 47 puis 31 PV**. Ces adversaires restent hors des 80 contenus du registre. Le journal est prêt pour une future interface, mais l’animation à l’écran et les effets spéciaux non statistiques ne sont pas encore implémentés.
+`src/domain/combat/scenario.ts` définit un build test avec `lame-rouillee` et une gemme `force-endurance` : 8 Force, 6 Endurance, **60 PV** et **5,145 dégâts moyens par round**. Les trois ennemis test ont ainsi **15, 19 et 23 PV**, calculés depuis ce DPS pour viser trois rounds. Sans critique, les arrondis produisent réellement **3, 4 et 5 rounds**, et le joueur passe de **60 à 56, 47 puis 31 PV**. Ces adversaires restent hors des 80 contenus du registre. Les événements alimentent le rejeu et le carnet de l’interface ; les effets spéciaux non statistiques ne sont pas encore implémentés.
 
 ## Étages et stat check du boss
 
@@ -83,11 +83,15 @@ Sur l’étage 1 test, le boss a **77 PV** et exige **7,7 DPS** : le build optim
 
 Contrairement à `evaluateBossCheck`, `runFloor` conserve l’attrition des combats précédents : l’équilibrage d’un étage complet doit donc tenir compte des PV déjà perdus avant le boss.
 
-### Rejeu minimal dans l’interface
+### Rejeu et carnet de run dans l’interface
 
 `npm run dev` lance une démonstration HTML/TypeScript qui exécute `runFloor` puis rejoue son journal. Le champ de soins accepte `0` pour conserver l’attrition ou `1000` pour restaurer les PV entre les combats et observer une victoire de démonstration. L’écran propose le lancement, la pause, la reprise et le rejeu, avec les PV et les actions chronologiques.
 
-`src/ui/journal.ts` reconstruit les PV après chaque `AttackEvent`, sans DOM et avec des tests dédiés. `src/main.ts` gère uniquement l’affichage et le minuteur. Cette interface rejoue le résultat complet ; une **petite API de simulation pas à pas** reste à ajouter pour du direct interactif. Aucun Three.js n’est utilisé dans cette démonstration.
+Après la fin du rejeu, **Clore dans le carnet** ajoute une page texte pour l’étage. Le carnet conserve les pages pendant toute la run et permet de les feuilleter avec **Page précédente / Page suivante**. **Étage suivant** devient disponible après une victoire close ; **Nouvelle run** réinitialise les pages, le niveau et l’EXP. La progression de démonstration commence au niveau 1 avec 10/30 EXP : chaque ennemi vaincu donne 10 EXP et chaque niveau demande 30 EXP. Ainsi, les quatre victoires de l’étage 1 font passer de `lvl. 1 → 2` et de `exp 10/30 → 20/30`.
+
+Chaque page contient les PV finaux, les rounds, les attaques, les dégâts bruts et appliqués, les critiques, les dégâts subis et réduits pour le joueur et les ennemis, ainsi qu’un bilan d’optimisation et une citation de lore. Conformément au choix actuel du prototype, il n’y a **aucun portrait, dessin ou SVG** : les noms, citations et lore sont des contenus texte remplaçables dans `src/ui/enemy-lore.ts`.
+
+`src/domain/progression/run-journal.ts` agrège les événements et calcule la progression sans DOM. `src/domain/progression/run-scenario.ts` prépare les builds et étages successifs de la démo. `src/ui/journal.ts` reconstruit les PV après chaque `AttackEvent`, tandis que `src/ui/notebook.ts` produit le HTML échappé du carnet. `src/main.ts` gère le DOM, les contrôles et le minuteur. Cette interface rejoue toujours le résultat complet ; une **petite API de simulation pas à pas** reste à ajouter pour du direct interactif. Aucun Three.js n’est utilisé dans cette démonstration.
 
 ## Modifications d’équipement
 

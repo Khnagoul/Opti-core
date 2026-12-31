@@ -27,7 +27,9 @@ src/
 │   ├── progression/
 │   │   ├── floors.ts
 │   │   ├── floor-scenario.ts
-│   │   └── run-floor.ts
+│   │   ├── run-floor.ts
+│   │   ├── run-journal.ts
+│   │   └── run-scenario.ts
 │   ├── shared/
 │   │   ├── types.ts
 │   │   ├── stats.ts
@@ -39,7 +41,9 @@ src/
 │   └── storage/
 ├── game/
 ├── ui/
-│   └── journal.ts
+│   ├── journal.ts
+│   ├── notebook.ts
+│   └── enemy-lore.ts
 ├── main.ts
 └── style.css
 ```
@@ -48,18 +52,20 @@ src/
 |---|---|
 | `domain/shared` | Types, bonus `flat`/`percent`, calcul des stats, registre et instances d’équipement |
 | `domain/combat` | Formules pures, résolution des rounds, rencontres et scénarios test |
-| `domain/progression` | Structure des étages, difficulté croissante, calibration des boss et orchestration `runFloor` |
+| `domain/progression` | Structure des étages, difficulté croissante, calibration des boss, orchestration `runFloor`, bilan de run et scénarios de démo |
 | `domain/weapons` | Recherche et calcul des armes |
 | `domain/armors` | Emplacements canoniques et valeur d’armure |
 | `domain/equipment` | Sertissage, retrait des gemmes, enchantements et stocks |
 | `domain/storage` | Contenants spécialisés et capacité en emplacements |
 | `armor` | Labels français optionnels des emplacements |
 | `game` | Orchestration future des runs |
-| `ui` | Rejeu du journal, reconstruction des PV et interfaces séparées du moteur |
+| `ui` | Rejeu du journal, reconstruction des PV, carnet textuel et lore séparés du moteur |
 
 Les modules métier sont en TypeScript pur, sans Three.js ni DOM. Les identifiants techniques sont stables et en anglais ; les noms affichés et descriptions restent en français.
 
-`src/ui/journal.ts` est également pur : il reconstruit les PV du joueur et de l’ennemi après chaque événement, y compris les soins entre les combats. `src/main.ts` isole le DOM, les contrôles et le minuteur de rejeu. Pour du direct interactif, une petite API de simulation pas à pas restera nécessaire ; la démonstration actuelle rejoue le résultat complet de `runFloor`.
+`src/ui/journal.ts` est également pur : il reconstruit les PV du joueur et de l’ennemi après chaque événement, y compris les soins entre les combats. `src/domain/progression/run-journal.ts` transforme un `FloorRunResult` en page de carnet : totaux des deux côtés, rounds, PV finaux, évaluation du build et progression EXP. `src/domain/progression/run-scenario.ts` isole les builds de référence et la préparation des étages successifs utilisés par la démo.
+
+`src/ui/notebook.ts` rend une page HTML en échappant les textes dynamiques. `src/ui/enemy-lore.ts` contient uniquement des noms, citations et textes de lore remplaçables ; aucun portrait, dessin ou SVG n’est créé pour le moment. `src/main.ts` isole le DOM, les contrôles, la conservation des pages pendant la run et le minuteur de rejeu. Pour du direct interactif, une petite API de simulation pas à pas restera nécessaire ; la démonstration actuelle rejoue le résultat complet de `runFloor`.
 
 ## Modèle commun
 
@@ -104,6 +110,12 @@ Le boss utilise `DEFAULT_FLOOR_BALANCE` : ratio DPS de référence/requis de **1
 
 `run-floor.ts` assure l’adaptation au moteur et l’enchaînement des combats puis du boss, avec conservation des PV, soins optionnels et défaite structurée à la limite du boss. Contrairement au stat check isolé, il conserve l’attrition des combats précédents. Le résultat et les `AttackEvent` sont publiés sans DOM ni Three.js ; l’interface reste un module séparé, tout comme les récompenses et le record persistant.
 
+### Carnet de run
+
+La démo conserve en mémoire une page par étage clos. Une page est créée seulement après la fin du rejeu ; la rejouer ne la duplique pas. Les pages restent disponibles pendant toute la run et la navigation précédente/suivante ne relance pas les combats. Une nouvelle run efface volontairement cet état, tandis que l’étage suivant conserve les pages et la progression.
+
+La démo commence à `level = 1` et `xp = 10`. `XP_PER_ENEMY = 10` et `XP_PER_LEVEL = 30` : les victoires de l’étage 1 donnent 40 EXP et produisent `lvl. 1 → 2`, `exp 10/30 → 20/30`. Le carnet affiche aussi les attaques, dégâts bruts/appliqués, critiques, dégâts subis/réduits et un bilan texte pour le joueur et les ennemis. Les citations et le lore sont des contenus texte dans `src/ui/enemy-lore.ts` ; les portraits et dessins sont explicitement hors du périmètre actuel.
+
 ## Contenus
 
 | Domaine | Quantité | Emplacement |
@@ -122,7 +134,7 @@ Le registre `CONTENT_REGISTRY` contient **80 identifiants uniques**. Les armes c
 | `vibe/combat-0d0f92` | Moteur de rencontres fusionné via #22 | #6 |
 | `vibe/etages-0d0f92` | Structure des étages fusionnée via #23 | #11 |
 | `vibe/runfloor-0d0f92` | Orchestrateur `runFloor` fusionné via #25 | #6, #11 |
-| `vibe/ui-journal-0d0f92` | Rejeu minimal du journal et des PV | #6, #11 |
+| `vibe/ui-journal-0d0f92` | Rejeu du journal, carnet textuel de run et navigation entre étages | #6, #11 |
 | `vibe/inventaire-0d0f92` | Interface et persistance de l’inventaire | #3 |
 | `vibe/equipement-0d0f92` | Interface d’équipement et effets en combat | #5, #7, #8 |
 
@@ -137,4 +149,4 @@ npm run build
 
 Le workflow `.github/workflows/ci.yml` reproduit ces validations avec Node.js 22 sur chaque PR vers `main` et sur chaque push dans `main`, après `npm ci`.
 
-Les **96 tests** couvrent les formules, les paliers et plafonds, l’agrégation des stats, les modifications d’équipement, le stockage, les labels, les 80 contenus, le moteur de rounds et la progression. Les scénarios vérifient les ennemis à 0 PV, la conservation des PV du joueur, les critiques reproductibles, l’arrêt sur défaite, les rencontres de 2 à 4 adversaires, un étage à 5 combats, l’orchestrateur `runFloor`, la limite de rounds du boss, l’attrition, les stat checks des boss et la reconstruction des PV pendant le rejeu du journal. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.
+Les **105 tests sur 19 fichiers** couvrent les formules, les paliers et plafonds, l’agrégation des stats, les modifications d’équipement, le stockage, les labels, les 80 contenus, le moteur de rounds et la progression. Les scénarios vérifient les ennemis à 0 PV, la conservation des PV du joueur, les critiques reproductibles, l’arrêt sur défaite, les rencontres de 2 à 4 adversaires, un étage à 5 combats, l’orchestrateur `runFloor`, la limite de rounds du boss, l’attrition, les stat checks des boss, la reconstruction des PV pendant le rejeu, l’EXP et les totaux du carnet, la progression des étages de démo et l’échappement du HTML. Le réservoir optimisé de contenus permet notamment d’atteindre le plafond de 10 000 PV.

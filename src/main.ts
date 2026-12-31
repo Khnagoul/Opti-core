@@ -1,12 +1,21 @@
 import './style.css';
-import { createOptimizedFloorBuild } from './domain/progression/floor-scenario';
-import { createFloor, type FloorDefinition } from './domain/progression/floors';
+import type { FloorDefinition, FloorPlayerBuild } from './domain/progression/floors';
+import {
+  createRunJournalPage,
+  XP_PER_LEVEL,
+  type RunJournalPage,
+} from './domain/progression/run-journal';
 import { runFloor, type FloorRunResult } from './domain/progression/run-floor';
+import {
+  prepareInitialRun,
+  prepareNextRunFloor,
+} from './domain/progression/run-scenario';
 import {
   createJournalFrames,
   getCombatStartPlayerHp,
   type JournalFrame,
 } from './ui/journal';
+import { renderNotebookPage } from './ui/notebook';
 
 const root = document.querySelector<HTMLDivElement>('#app');
 
@@ -18,19 +27,25 @@ root.innerHTML = `
   <main class="app">
     <header class="header">
       <p class="eyebrow">OPTI // CORE</p>
-      <h1>Journal d’étage</h1>
-      <p>Rejeu du résultat complet de <code>runFloor</code>, sans moteur graphique.</p>
+      <h1>Journal de run</h1>
+      <p>Rejeu du résultat complet de <code>runFloor</code> et carnet textuel persistant pendant la run.</p>
     </header>
 
     <section class="controls" aria-label="Contrôles de la démonstration">
-      <label for="healing">Soins entre les combats</label>
-      <input id="healing" type="number" min="0" step="1" value="0" />
+      <div class="control-field">
+        <label for="healing">Soins entre les combats</label>
+        <input id="healing" type="number" min="0" step="1" value="0" />
+      </div>
       <button id="run" type="button">Lancer l’étage</button>
       <button id="toggle" type="button" disabled>Pause</button>
       <button id="replay" type="button" disabled>Rejouer</button>
-      <p class="hint">0 conserve l’attrition. 1000 restaure les PV entre les combats pour la démonstration.</p>
+      <button id="close-floor" type="button" disabled>Clore dans le carnet</button>
+      <button id="next-floor" type="button" disabled>Étage suivant</button>
+      <button id="new-run" type="button">Nouvelle run</button>
+      <p class="hint">0 conserve l’attrition. 1000 restaure les PV entre les combats pour la démonstration. Le carnet se remplit après la fin du rejeu.</p>
     </section>
 
+    <p id="run-progress" class="run-progress"></p>
     <p id="status" class="status" role="status">Choisis les soins puis lance l’étage.</p>
 
     <section class="combatants" aria-label="PV des combattants">
@@ -50,6 +65,15 @@ root.innerHTML = `
       <h2>Journal des actions</h2>
       <ol id="journal" class="journal"></ol>
     </section>
+
+    <section id="notebook-section" class="notebook-section" aria-label="Carnet de run" hidden>
+      <div class="notebook-toolbar">
+        <button id="previous-page" type="button">Page précédente</button>
+        <span id="page-label" class="page-label"></span>
+        <button id="next-page" type="button">Page suivante</button>
+      </div>
+      <div id="notebook" class="notebook"></div>
+    </section>
   </main>
 `;
 
@@ -65,7 +89,13 @@ const healingInput = getElement<HTMLInputElement>('healing');
 const runButton = getElement<HTMLButtonElement>('run');
 const toggleButton = getElement<HTMLButtonElement>('toggle');
 const replayButton = getElement<HTMLButtonElement>('replay');
+const closeFloorButton = getElement<HTMLButtonElement>('close-floor');
+const nextFloorButton = getElement<HTMLButtonElement>('next-floor');
+const newRunButton = getElement<HTMLButtonElement>('new-run');
+const previousPageButton = getElement<HTMLButtonElement>('previous-page');
+const nextPageButton = getElement<HTMLButtonElement>('next-page');
 const statusElement = getElement<HTMLParagraphElement>('status');
+const runProgressElement = getElement<HTMLParagraphElement>('run-progress');
 const playerName = getElement<HTMLHeadingElement>('player-name');
 const enemyName = getElement<HTMLHeadingElement>('enemy-name');
 const playerHpElement = getElement<HTMLProgressElement>('player-hp');
@@ -73,8 +103,12 @@ const enemyHpElement = getElement<HTMLProgressElement>('enemy-hp');
 const playerHpLabel = getElement<HTMLParagraphElement>('player-hp-label');
 const enemyHpLabel = getElement<HTMLParagraphElement>('enemy-hp-label');
 const journalElement = getElement<HTMLOListElement>('journal');
+const notebookSection = getElement<HTMLElement>('notebook-section');
+const notebookElement = getElement<HTMLDivElement>('notebook');
+const pageLabel = getElement<HTMLSpanElement>('page-label');
 
 let floor: FloorDefinition | null = null;
+let runBuild: FloorPlayerBuild | null = null;
 let result: FloorRunResult | null = null;
 let frames: JournalFrame[] = [];
 let frameIndex = 0;
@@ -83,6 +117,13 @@ let timer: number | undefined;
 let currentCombatIndex = 0;
 let playerHp = 0;
 let enemyHp = 0;
+let pages: RunJournalPage[] = [];
+let pageIndex = 0;
+let level = 1;
+let xp = 10;
+let pageRecorded = false;
+let replayFinished = false;
+let paused = false;
 
 function formatNumber(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
@@ -104,8 +145,39 @@ function stopTimer(): void {
   }
 }
 
+function refreshControls(): void {
+  const hasResult = result !== null;
+  const replaying = timer !== undefined;
+  runButton.disabled = pageRecorded || replaying;
+  toggleButton.disabled = !hasResult || replayFinished || frames.length === 0;
+  toggleButton.textContent = paused ? 'Reprendre' : 'Pause';
+  replayButton.disabled = !hasResult || replaying;
+  closeFloorButton.disabled = !hasResult || !replayFinished || pageRecorded;
+  nextFloorButton.disabled = !pageRecorded || result?.status !== 'victory'
+    || !replayFinished || replaying;
+}
+
+function updateRunProgress(): void {
+  runProgressElement.textContent = `Niveau ${level} · EXP ${xp}/${XP_PER_LEVEL} · Étage ${floor?.depth ?? 1} · ${pages.length} page(s) au carnet`;
+}
+
+function updateNotebook(): void {
+  const hasPages = pages.length > 0;
+  notebookSection.hidden = !hasPages;
+  previousPageButton.disabled = !hasPages || pageIndex <= 0;
+  nextPageButton.disabled = !hasPages || pageIndex >= pages.length - 1;
+  pageLabel.textContent = hasPages ? `Page ${pageIndex + 1} / ${pages.length}` : 'Aucune page';
+  if (hasPages) {
+    notebookElement.innerHTML = renderNotebookPage(pages[pageIndex], pageIndex + 1, pages.length);
+  } else {
+    notebookElement.replaceChildren();
+  }
+}
+
 function updateHp(): void {
   if (!result) {
+    playerName.textContent = 'Joueur';
+    enemyName.textContent = 'Ennemi';
     playerHpElement.value = 0;
     enemyHpElement.value = 0;
     playerHpLabel.textContent = '—';
@@ -135,14 +207,14 @@ function appendJournalFrame(frame: JournalFrame): void {
 
 function finishReplay(): void {
   stopTimer();
-  toggleButton.disabled = true;
-  toggleButton.textContent = 'Pause';
-  replayButton.disabled = false;
+  replayFinished = true;
+  paused = false;
+  refreshControls();
   if (!result) {
     return;
   }
   if (result.status === 'victory') {
-    setStatus('Victoire — tous les combats et le boss sont terminés.', 'victory');
+    setStatus('Victoire — tu peux maintenant clore l’étage dans le carnet.', 'victory');
     return;
   }
 
@@ -153,7 +225,7 @@ function finishReplay(): void {
     && lastCombat.player.hp > 0
     && lastCombat.enemy.hp > 0;
   setStatus(
-    bossTimeout ? 'Défaite — limite de rounds du boss atteinte.' : 'Défaite — le joueur est à 0 PV.',
+    bossTimeout ? 'Défaite — limite de rounds du boss atteinte. Tu peux clore le bilan.' : 'Défaite — le joueur est à 0 PV. Tu peux clore le bilan.',
     'defeat',
   );
 }
@@ -161,6 +233,7 @@ function finishReplay(): void {
 function showNextFrame(): void {
   if (!result) {
     stopTimer();
+    refreshControls();
     return;
   }
   const frame = frames[frameIndex];
@@ -184,25 +257,26 @@ function showNextFrame(): void {
 
 function startTimer(): void {
   if (!result || frames.length === 0 || frameIndex >= frames.length) {
+    refreshControls();
     return;
   }
   stopTimer();
-  toggleButton.disabled = false;
-  toggleButton.textContent = 'Pause';
-  replayButton.disabled = true;
+  paused = false;
+  replayFinished = false;
   timer = window.setInterval(showNextFrame, 600);
+  refreshControls();
   showNextFrame();
 }
 
 function resetReplay(): void {
   stopTimer();
   frameIndex = 0;
+  replayFinished = false;
+  paused = false;
   journalElement.replaceChildren();
-  toggleButton.disabled = true;
-  toggleButton.textContent = 'Pause';
-  replayButton.disabled = true;
   if (!result) {
     updateHp();
+    refreshControls();
     return;
   }
 
@@ -211,9 +285,13 @@ function resetReplay(): void {
   enemyHp = result.combats[0].enemy.maxHp;
   updateHp();
   setStatus(`Prêt à rejouer ${frames.length} événements.`);
+  refreshControls();
 }
 
 function runDemo(): void {
+  if (pageRecorded) {
+    return;
+  }
   const selectedHealing = healingInput.valueAsNumber;
   if (!Number.isFinite(selectedHealing) || selectedHealing < 0) {
     setStatus('Le nombre de soins doit être un nombre positif ou nul.');
@@ -222,13 +300,17 @@ function runDemo(): void {
 
   stopTimer();
   healing = selectedHealing;
-  const build = createOptimizedFloorBuild();
-  floor = createFloor(1, build);
-  result = runFloor(floor, build, {
+  if (!floor || !runBuild) {
+    const initial = prepareInitialRun();
+    floor = initial.floor;
+    runBuild = initial.build;
+  }
+  result = runFloor(floor, runBuild, {
     random: () => 0.99,
     healingBetweenCombats: healing,
   });
   frames = createJournalFrames(result, healing);
+  updateRunProgress();
   resetReplay();
   startTimer();
 }
@@ -236,12 +318,14 @@ function runDemo(): void {
 function togglePause(): void {
   if (timer !== undefined) {
     stopTimer();
-    toggleButton.textContent = 'Reprendre';
-    replayButton.disabled = false;
+    paused = true;
+    refreshControls();
     setStatus('Rejeu en pause.');
     return;
   }
-  startTimer();
+  if (result && !replayFinished) {
+    startTimer();
+  }
 }
 
 function replay(): void {
@@ -252,7 +336,88 @@ function replay(): void {
   startTimer();
 }
 
+function closeFloor(): void {
+  if (!floor || !result || !replayFinished || pageRecorded) {
+    return;
+  }
+  const page = createRunJournalPage(floor, result, level, xp);
+  pages = [...pages, page];
+  level = page.levelAfter;
+  xp = page.xpAfter;
+  pageIndex = pages.length - 1;
+  pageRecorded = true;
+  updateNotebook();
+  updateRunProgress();
+  refreshControls();
+  setStatus(`Étage ${page.depth} ajouté au carnet. ${page.experienceGained} EXP gagnés.`, page.status);
+}
+
+function goToNextFloor(): void {
+  if (!floor || !pageRecorded || result?.status !== 'victory' || !replayFinished) {
+    return;
+  }
+  try {
+    const next = prepareNextRunFloor(floor);
+    floor = next.floor;
+    runBuild = next.build;
+    result = null;
+    frames = [];
+    frameIndex = 0;
+    pageRecorded = false;
+    replayFinished = false;
+    paused = false;
+    journalElement.replaceChildren();
+    updateHp();
+    updateRunProgress();
+    refreshControls();
+    runDemo();
+  } catch (error) {
+    setStatus(error instanceof Error ? error.message : 'Impossible de préparer l’étage suivant.');
+  }
+}
+
+function startNewRun(): void {
+  stopTimer();
+  floor = null;
+  runBuild = null;
+  result = null;
+  frames = [];
+  frameIndex = 0;
+  pages = [];
+  pageIndex = 0;
+  level = 1;
+  xp = 10;
+  pageRecorded = false;
+  replayFinished = false;
+  paused = false;
+  currentCombatIndex = 0;
+  playerHp = 0;
+  enemyHp = 0;
+  journalElement.replaceChildren();
+  updateNotebook();
+  updateHp();
+  updateRunProgress();
+  refreshControls();
+  runDemo();
+}
+
+function showPage(index: number): void {
+  if (index < 0 || index >= pages.length) {
+    return;
+  }
+  pageIndex = index;
+  updateNotebook();
+}
+
 runButton.addEventListener('click', runDemo);
 toggleButton.addEventListener('click', togglePause);
 replayButton.addEventListener('click', replay);
+closeFloorButton.addEventListener('click', closeFloor);
+nextFloorButton.addEventListener('click', goToNextFloor);
+newRunButton.addEventListener('click', startNewRun);
+previousPageButton.addEventListener('click', () => showPage(pageIndex - 1));
+nextPageButton.addEventListener('click', () => showPage(pageIndex + 1));
+updateNotebook();
+updateRunProgress();
 updateHp();
+refreshControls();
