@@ -380,3 +380,80 @@ code {
     animation: none;
   }
 }
+
+.inventory-section {
+  margin-top: 1.5rem;
+}
+
+.inventory-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.inventory {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+  margin-top: 0.75rem;
+}
+
+.inventory-storage {
+  border: 1px solid #2c3e50;
+  border-radius: 8px;
+  padding: 0.75rem;
+}
+
+.inventory-storage h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  display: flex;
+  justify-content: space-between;
+}
+
+.inventory-capacity {
+  font-weight: normal;
+  color: #7f8c8d;
+}
+
+.inventory-items {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.inventory-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0;
+}
+
+.inventory-item-empty {
+  color: #7f8c8d;
+  font-style: italic;
+}
+
+.inventory-remove {
+  border: 1px solid #2c3e50;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  width: 1.5rem;
+  height: 1.5rem;
+  line-height: 1;
+}
+
+.inventory-item-quantity {
+  margin-left: auto;
+  color: #7f8c8d;
+}
+
+.inventory-remaining {
+  margin: 0.5rem 0 0;
+  font-size: 0.85rem;
+  color: #7f8c8d;
+}

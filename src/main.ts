@@ -16,6 +16,15 @@ import {
   type JournalFrame,
 } from './ui/journal';
 import { renderNotebookPage } from './ui/notebook';
+import { renderInventoryPanel } from './ui/inventory';
+import {
+  addContentToInventory,
+  createInventory,
+  getInventoryEntries,
+  removeFromInventory,
+  type Inventory,
+} from './domain/inventory/inventory';
+import { GEMS } from './data';
 
 const root = document.querySelector<HTMLDivElement>('#app');
 
@@ -66,6 +75,14 @@ root.innerHTML = `
       <ol id="journal" class="journal"></ol>
     </section>
 
+    <section class="inventory-section" aria-label="Inventaire">
+      <div class="inventory-toolbar">
+        <h2>Inventaire</h2>
+        <button id="loot-demo" type="button">Ajouter un objet (démo)</button>
+      </div>
+      <div id="inventory" class="inventory"></div>
+    </section>
+
     <section id="notebook-section" class="notebook-section" aria-label="Carnet de run" hidden>
       <div class="notebook-toolbar">
         <button id="previous-page" type="button">Page précédente</button>
@@ -106,6 +123,8 @@ const journalElement = getElement<HTMLOListElement>('journal');
 const notebookSection = getElement<HTMLElement>('notebook-section');
 const notebookElement = getElement<HTMLDivElement>('notebook');
 const pageLabel = getElement<HTMLSpanElement>('page-label');
+const inventoryElement = getElement<HTMLDivElement>('inventory');
+const lootDemoButton = getElement<HTMLButtonElement>('loot-demo');
 
 let floor: FloorDefinition | null = null;
 let runBuild: FloorPlayerBuild | null = null;
@@ -124,6 +143,7 @@ let xp = 10;
 let pageRecorded = false;
 let replayFinished = false;
 let paused = false;
+let inventory: Inventory = createInventory();
 
 function formatNumber(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
@@ -159,6 +179,20 @@ function refreshControls(): void {
 
 function updateRunProgress(): void {
   runProgressElement.textContent = `Niveau ${level} · EXP ${xp}/${XP_PER_LEVEL} · Étage ${floor?.depth ?? 1} · ${pages.length} page(s) au carnet`;
+}
+
+function updateInventory(): void {
+  inventoryElement.innerHTML = renderInventoryPanel(getInventoryEntries(inventory));
+}
+
+function addDemoLoot(): void {
+  try {
+    inventory = addContentToInventory(inventory, GEMS[0]);
+    updateInventory();
+    setStatus(`${GEMS[0].name} ajouté à l’inventaire.`);
+  } catch (error) {
+    setStatus(error instanceof Error ? error.message : 'Ajout impossible.');
+  }
 }
 
 function updateNotebook(): void {
@@ -393,8 +427,10 @@ function startNewRun(): void {
   currentCombatIndex = 0;
   playerHp = 0;
   enemyHp = 0;
+  inventory = createInventory();
   journalElement.replaceChildren();
   updateNotebook();
+  updateInventory();
   updateHp();
   updateRunProgress();
   refreshControls();
@@ -417,7 +453,22 @@ nextFloorButton.addEventListener('click', goToNextFloor);
 newRunButton.addEventListener('click', startNewRun);
 previousPageButton.addEventListener('click', () => showPage(pageIndex - 1));
 nextPageButton.addEventListener('click', () => showPage(pageIndex + 1));
+lootDemoButton.addEventListener('click', addDemoLoot);
+inventoryElement.addEventListener('click', (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLButtonElement) || !target.dataset.itemId) {
+    return;
+  }
+  try {
+    inventory = removeFromInventory(inventory, target.dataset.itemId);
+    updateInventory();
+    setStatus('Objet retiré de l’inventaire.');
+  } catch (error) {
+    setStatus(error instanceof Error ? error.message : 'Retrait impossible.');
+  }
+});
 updateNotebook();
+updateInventory();
 updateRunProgress();
 updateHp();
 refreshControls();
