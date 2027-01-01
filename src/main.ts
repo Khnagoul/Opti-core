@@ -36,6 +36,13 @@ import { getLoadoutStats } from './domain/shared/equipment';
 import { calculateStats } from './domain/shared/stats';
 import { createFloorPlayerSnapshot } from './domain/progression/floors';
 import { renderPreparationPanel } from './ui/preparation';
+import { renderRewardPanel } from './ui/rewards';
+import {
+  createFloorRewardOffers,
+  createStarterOffers,
+  pickReward,
+  type RewardOffer,
+} from './domain/loot/rewards';
 import { GEMS } from './data';
 
 const root = document.querySelector<HTMLDivElement>('#app');
@@ -68,6 +75,10 @@ root.innerHTML = `
 
     <p id="run-progress" class="run-progress"></p>
     <p id="status" class="status" role="status">Choisis les soins puis lance l’étage.</p>
+
+    <section id="reward-section" aria-label="Récompenses" hidden>
+      <div id="reward-panel"></div>
+    </section>
 
     <section class="combatants" aria-label="PV des combattants">
       <article class="combatant">
@@ -145,6 +156,8 @@ const lootDemoButton = getElement<HTMLButtonElement>('loot-demo');
 const preparationSection = getElement<HTMLElement>('preparation-section');
 const preparationTitle = getElement<HTMLHeadingElement>('preparation-title');
 const preparationElement = getElement<HTMLDivElement>('preparation');
+const rewardSection = getElement<HTMLElement>('reward-section');
+const rewardPanel = getElement<HTMLDivElement>('reward-panel');
 
 let floor: FloorDefinition | null = null;
 let runBuild: FloorPlayerBuild | null = null;
@@ -165,6 +178,11 @@ let replayFinished = false;
 let paused = false;
 let inventory: Inventory = createInventory();
 let loadout: Loadout = createLoadout([]);
+let starterOffers: readonly RewardOffer[] = [];
+let starterIndex = 0;
+let floorRewardOffers: readonly RewardOffer[] = [];
+let floorRewardContext = '';
+let starterDraftDone = false;
 
 function formatNumber(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
@@ -261,6 +279,83 @@ function handlePreparationAction(target: HTMLButtonElement): void {
   } catch (error) {
     setStatus(error instanceof Error ? error.message : 'Modification impossible.');
   }
+}
+
+function updateRewards(): void {
+  if (starterIndex < starterOffers.length) {
+    rewardSection.hidden = false;
+    rewardPanel.innerHTML = renderRewardPanel(
+      'Début de run — choisis tes récompenses de départ',
+      [starterOffers[starterIndex]],
+      'starter',
+    );
+    return;
+  }
+  if (floorRewardOffers.length > 0) {
+    rewardSection.hidden = false;
+    rewardPanel.innerHTML = renderRewardPanel(
+      `Récompenses de l’étage ${floor?.depth ?? 1} — une par combat`,
+      floorRewardOffers,
+      floorRewardContext,
+    );
+    return;
+  }
+  rewardSection.hidden = true;
+  rewardPanel.replaceChildren();
+}
+
+function handleRewardPick(target: HTMLButtonElement): void {
+  const { context, offer: offerId, choice } = target.dataset;
+  if (!context || !offerId || choice === undefined) {
+    return;
+  }
+  const choiceIndex = Number(choice);
+  try {
+    if (context === 'starter') {
+      const offer = starterOffers[starterIndex];
+      if (!offer || offer.id !== offerId) {
+        return;
+      }
+      inventory = pickReward(inventory, offer, choiceIndex);
+      starterIndex += 1;
+      setStatus(`${offer.choices[choiceIndex].name} ajouté à l’inventaire.`);
+      updateRewards();
+      updateInventory();
+      if (starterIndex >= starterOffers.length) {
+        starterDraftDone = true;
+        runDemo();
+      }
+      return;
+    }
+    const offer = floorRewardOffers.find((candidate) => candidate.id === offerId);
+    if (!offer) {
+      return;
+    }
+    inventory = pickReward(inventory, offer, choiceIndex);
+    floorRewardOffers = floorRewardOffers.filter((candidate) => candidate.id !== offerId);
+    setStatus(`${offer.choices[choiceIndex].name} ajouté à l’inventaire.`);
+    updateRewards();
+    updateInventory();
+  } catch (error) {
+    setStatus(error instanceof Error ? error.message : 'Récompense invalide.');
+  }
+}
+
+function beginStarterDraft(): void {
+  starterOffers = createStarterOffers();
+  starterIndex = 0;
+  floorRewardOffers = [];
+  floorRewardContext = '';
+  updateRewards();
+}
+
+function offerFloorRewards(): void {
+  if (!result || result.status !== 'victory') {
+    return;
+  }
+  floorRewardContext = `floor-${result.depth}`;
+  floorRewardOffers = createFloorRewardOffers(result.combats.length);
+  updateRewards();
 }
 
 function addDemoLoot(): void {
@@ -406,6 +501,10 @@ function runDemo(): void {
   if (pageRecorded) {
     return;
   }
+  if (!floor && !starterDraftDone) {
+    beginStarterDraft();
+    return;
+  }
   const selectedHealing = healingInput.valueAsNumber;
   if (!Number.isFinite(selectedHealing) || selectedHealing < 0) {
     setStatus('Le nombre de soins doit être un nombre positif ou nul.');
@@ -472,6 +571,9 @@ function closeFloor(): void {
   updateRunProgress();
   refreshControls();
   setStatus(`Étage ${page.depth} ajouté au carnet. ${page.experienceGained} EXP gagnés.`, page.status);
+  if (page.status === 'victory') {
+    offerFloorRewards();
+  }
 }
 
 function goToNextFloor(): void {
@@ -483,6 +585,8 @@ function goToNextFloor(): void {
     floor = next.floor;
     runBuild = next.build;
     loadout = createLoadout(next.build.equipment);
+    floorRewardOffers = [];
+    floorRewardContext = '';
     result = null;
     frames = [];
     frameIndex = 0;
@@ -493,6 +597,7 @@ function goToNextFloor(): void {
     updateHp();
     updateRunProgress();
     updatePreparation();
+    updateRewards();
     refreshControls();
     runDemo();
   } catch (error) {
@@ -519,6 +624,7 @@ function startNewRun(): void {
   enemyHp = 0;
   inventory = createInventory();
   loadout = createLoadout([]);
+  starterDraftDone = false;
   journalElement.replaceChildren();
   updateNotebook();
   updateInventory();
@@ -526,7 +632,7 @@ function startNewRun(): void {
   updateHp();
   updateRunProgress();
   refreshControls();
-  runDemo();
+  beginStarterDraft();
 }
 
 function showPage(index: number): void {
@@ -552,6 +658,12 @@ preparationElement.addEventListener('click', (event) => {
     handlePreparationAction(target);
   }
 });
+rewardPanel.addEventListener('click', (event) => {
+  const target = event.target;
+  if (target instanceof HTMLButtonElement && target.dataset.offer) {
+    handleRewardPick(target);
+  }
+});
 inventoryElement.addEventListener('click', (event) => {
   const target = event.target;
   if (!(target instanceof HTMLButtonElement) || !target.dataset.itemId) {
@@ -568,6 +680,7 @@ inventoryElement.addEventListener('click', (event) => {
 updateNotebook();
 updateInventory();
 updatePreparation();
+updateRewards();
 updateRunProgress();
 updateHp();
 refreshControls();
