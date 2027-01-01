@@ -24,6 +24,18 @@ import {
   removeFromInventory,
   type Inventory,
 } from './domain/inventory/inventory';
+import {
+  applyEnchantmentToLoadout,
+  createLoadout,
+  removeEnchantmentFromLoadout,
+  socketGemInLoadout,
+  unsocketGemFromLoadout,
+  type Loadout,
+} from './domain/equipment/loadout';
+import { getLoadoutStats } from './domain/shared/equipment';
+import { calculateStats } from './domain/shared/stats';
+import { createFloorPlayerSnapshot } from './domain/progression/floors';
+import { renderPreparationPanel } from './ui/preparation';
 import { GEMS } from './data';
 
 const root = document.querySelector<HTMLDivElement>('#app');
@@ -73,6 +85,11 @@ root.innerHTML = `
     <section class="journal-section" aria-label="Journal des actions">
       <h2>Journal des actions</h2>
       <ol id="journal" class="journal"></ol>
+    </section>
+
+    <section id="preparation-section" class="preparation-section" aria-label="Préparation de l’étage" hidden>
+      <h2 id="preparation-title">Préparation</h2>
+      <div id="preparation" class="preparation"></div>
     </section>
 
     <section class="inventory-section" aria-label="Inventaire">
@@ -125,6 +142,9 @@ const notebookElement = getElement<HTMLDivElement>('notebook');
 const pageLabel = getElement<HTMLSpanElement>('page-label');
 const inventoryElement = getElement<HTMLDivElement>('inventory');
 const lootDemoButton = getElement<HTMLButtonElement>('loot-demo');
+const preparationSection = getElement<HTMLElement>('preparation-section');
+const preparationTitle = getElement<HTMLHeadingElement>('preparation-title');
+const preparationElement = getElement<HTMLDivElement>('preparation');
 
 let floor: FloorDefinition | null = null;
 let runBuild: FloorPlayerBuild | null = null;
@@ -144,6 +164,7 @@ let pageRecorded = false;
 let replayFinished = false;
 let paused = false;
 let inventory: Inventory = createInventory();
+let loadout: Loadout = createLoadout([]);
 
 function formatNumber(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2);
@@ -183,6 +204,63 @@ function updateRunProgress(): void {
 
 function updateInventory(): void {
   inventoryElement.innerHTML = renderInventoryPanel(getInventoryEntries(inventory));
+}
+
+function updatePreparation(): void {
+  const inCombat = result !== null && !replayFinished;
+  if (!floor || !runBuild || inCombat) {
+    preparationSection.hidden = true;
+    return;
+  }
+  preparationSection.hidden = false;
+  preparationTitle.textContent = `Préparation — étage ${floor.depth} (3 combats + boss)`;
+  const equipped = loadout.slots
+    .map((slot) => slot.instance)
+    .filter((instance) => instance !== null);
+  const snapshot = createFloorPlayerSnapshot({ ...runBuild, equipment: equipped });
+  preparationElement.innerHTML = renderPreparationPanel({
+    loadout,
+    inventory,
+    playerName: 'Joueur',
+    level,
+    xp,
+    xpPerLevel: XP_PER_LEVEL,
+    maxHp: snapshot.maxHp,
+    stats: getLoadoutStats(equipped, calculateStats(runBuild.baseStats ?? [])),
+  });
+}
+
+function handlePreparationAction(target: HTMLButtonElement): void {
+  const { action, slot, socket, gem, enchantment } = target.dataset;
+  if (!action || !slot) {
+    return;
+  }
+  try {
+    if (action === 'socket' && socket !== undefined && gem) {
+      const result = socketGemInLoadout(loadout, inventory, slot, Number(socket), gem);
+      loadout = result.loadout;
+      inventory = result.inventory;
+    } else if (action === 'unsocket' && socket !== undefined) {
+      const result = unsocketGemFromLoadout(loadout, inventory, slot, Number(socket));
+      loadout = result.loadout;
+      inventory = result.inventory;
+    } else if (action === 'enchant' && enchantment) {
+      const result = applyEnchantmentToLoadout(loadout, inventory, slot, enchantment);
+      loadout = result.loadout;
+      inventory = result.inventory;
+    } else if (action === 'unenchant') {
+      const result = removeEnchantmentFromLoadout(loadout, inventory, slot);
+      loadout = result.loadout;
+      inventory = result.inventory;
+    } else {
+      return;
+    }
+    updatePreparation();
+    updateInventory();
+    setStatus('Équipement modifié.');
+  } catch (error) {
+    setStatus(error instanceof Error ? error.message : 'Modification impossible.');
+  }
 }
 
 function addDemoLoot(): void {
@@ -243,6 +321,7 @@ function finishReplay(): void {
   stopTimer();
   replayFinished = true;
   paused = false;
+  updatePreparation();
   refreshControls();
   if (!result) {
     return;
@@ -319,6 +398,7 @@ function resetReplay(): void {
   enemyHp = result.combats[0].enemy.maxHp;
   updateHp();
   setStatus(`Prêt à rejouer ${frames.length} événements.`);
+  updatePreparation();
   refreshControls();
 }
 
@@ -338,8 +418,16 @@ function runDemo(): void {
     const initial = prepareInitialRun();
     floor = initial.floor;
     runBuild = initial.build;
+    loadout = createLoadout(initial.build.equipment);
+    updatePreparation();
   }
-  result = runFloor(floor, runBuild, {
+  const equippedBuild: FloorPlayerBuild = {
+    ...runBuild,
+    equipment: loadout.slots
+      .map((slot) => slot.instance)
+      .filter((instance) => instance !== null),
+  };
+  result = runFloor(floor, equippedBuild, {
     random: () => 0.99,
     healingBetweenCombats: healing,
   });
@@ -394,6 +482,7 @@ function goToNextFloor(): void {
     const next = prepareNextRunFloor(floor);
     floor = next.floor;
     runBuild = next.build;
+    loadout = createLoadout(next.build.equipment);
     result = null;
     frames = [];
     frameIndex = 0;
@@ -403,6 +492,7 @@ function goToNextFloor(): void {
     journalElement.replaceChildren();
     updateHp();
     updateRunProgress();
+    updatePreparation();
     refreshControls();
     runDemo();
   } catch (error) {
@@ -428,9 +518,11 @@ function startNewRun(): void {
   playerHp = 0;
   enemyHp = 0;
   inventory = createInventory();
+  loadout = createLoadout([]);
   journalElement.replaceChildren();
   updateNotebook();
   updateInventory();
+  updatePreparation();
   updateHp();
   updateRunProgress();
   refreshControls();
@@ -454,6 +546,12 @@ newRunButton.addEventListener('click', startNewRun);
 previousPageButton.addEventListener('click', () => showPage(pageIndex - 1));
 nextPageButton.addEventListener('click', () => showPage(pageIndex + 1));
 lootDemoButton.addEventListener('click', addDemoLoot);
+preparationElement.addEventListener('click', (event) => {
+  const target = event.target;
+  if (target instanceof HTMLButtonElement && target.dataset.action) {
+    handlePreparationAction(target);
+  }
+});
 inventoryElement.addEventListener('click', (event) => {
   const target = event.target;
   if (!(target instanceof HTMLButtonElement) || !target.dataset.itemId) {
@@ -469,6 +567,7 @@ inventoryElement.addEventListener('click', (event) => {
 });
 updateNotebook();
 updateInventory();
+updatePreparation();
 updateRunProgress();
 updateHp();
 refreshControls();
